@@ -1,4 +1,4 @@
-// Competitions (achievements only: no ranks, no scores), the Art of War, Technoblade, skills-as-items.
+// Competitions (with placements where there is one), the Art of War, Technoblade, skills-as-items.
 
 export interface Competition {
   id: string;
@@ -11,6 +11,28 @@ export interface Competition {
 }
 
 export const COMPETITIONS: Competition[] = [
+  {
+    id: 'haick',
+    title: 'HAICK 2026: Oasis Arena (Guardians vs Raiders)',
+    host: 'Kaggle',
+    year: '2026',
+    achievement:
+      '1st place in HAICK 2026, and 1st of 11 in Oasis Arena, a two-sided LLM attack-and-defense challenge on Qwen3.5-4B.',
+    repo: 'https://github.com/WaelYTz/haick-oasis-arena-1st-place',
+    dialog: [
+      '* {y}HAICK 2026{w}\n* Oasis Arena: Guardians vs Raiders.',
+      '* 1st place in HAICK, and 1st of 11 in the arena.',
+    ],
+  },
+  {
+    id: 'exai',
+    title: 'EXAI',
+    host: '',
+    year: '',
+    achievement: '2nd place.',
+    repo: '',
+    dialog: ['* {y}EXAI{w}\n* 2nd place.'],
+  },
   {
     id: 'ieee',
     title: 'IEEE Big Data Cup 2026: TrafficFlowBench',

@@ -57,8 +57,8 @@ export function renderResume(): string {
 
   const comps = COMPETITIONS.map(
     (c) => `
-      <li><strong>${esc(c.title)}</strong> <span class="context">(${esc(c.host)}, ${esc(c.year)})</span><br/>
-      ${esc(c.achievement)} ${link(c.repo, 'Code')}</li>`,
+      <li><strong>${esc(c.title)}</strong>${c.host || c.year ? ` <span class="context">(${[c.host, c.year].filter(Boolean).map(esc).join(', ')})</span>` : ''}<br/>
+      ${esc(c.achievement)}${c.repo ? ' ' + link(c.repo, 'Code') : ''}</li>`,
   ).join('');
 
   const skills = [...groups.entries()]
@@ -176,7 +176,7 @@ export function llmsTxt(): string {
     L.push(`- Stack: ${p.stack.join(', ')}`, `- Code: ${p.repo}`, '');
   }
   L.push('## Competitions', '');
-  COMPETITIONS.forEach((c) => L.push(`- ${c.title} (${c.host}, ${c.year}): ${c.achievement}`));
+  COMPETITIONS.forEach((c) => L.push(`- ${c.title}${c.host || c.year ? ` (${[c.host, c.year].filter(Boolean).join(', ')})` : ''}: ${c.achievement}`));
   L.push('', '## Skills', '', SKILLS.filter((s) => s.id !== 'validation').map((s) => s.full).join(', '), '');
   return L.join('\n');
 }

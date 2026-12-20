@@ -13,16 +13,17 @@ export interface Competition {
 export const COMPETITIONS: Competition[] = [
   {
     id: 'haick',
-    title: 'HAICK 2026: AI hackathon, five challenges',
-    host: 'School of AI Algiers & ESI',
+    title: 'HAICK 2026: the School of AI Algiers datathon',
+    host: 'School of AI Algiers, ESI Algiers',
     year: '2026',
     achievement:
-      'First place overall, 77.90. Challenge scores: Token Diet 62.1 · Rescue Run: Autonomous First-Aid Delivery 93.6 · Have We Met Before? 82.4 · Oasis Desk 68.4 (1st of 11 in the Guardians vs Raiders LLM arena) · Spatio-Temporal GSM Visualization 83.0.',
+      'First place overall at the 6th edition of HAICK, the biggest datathon of School of AI Algiers: five AI challenges, 77.90 overall. Scores: Rescue Run: Autonomous First-Aid Delivery 93.6 · Spatio-Temporal GSM Visualization 83.0 · Have We Met Before? 82.4 · Oasis Desk 68.4 · Token Diet 62.1.',
     repo: 'https://github.com/WaelYTz/haick-oasis-arena-1st-place',
     dialog: [
-      '* {y}HAICK 2026{w}\n* First place overall: 77.90.',
-      '* Token Diet 62.1. Rescue Run 93.6.\n* Have We Met Before? 82.4.',
-      '* Oasis Desk 68.4, 1st of 11 in the arena.\n* GSM Visualization 83.0.',
+      '* {y}HAICK 2026{w}\n* The biggest datathon of School of AI Algiers.',
+      '* Five AI challenges.\n* First place overall: 77.90.',
+      '* Rescue Run 93.6. GSM Visualization 83.0.\n* Have We Met Before? 82.4.',
+      '* Oasis Desk 68.4. Token Diet 62.1.',
     ],
   },
   {

@@ -34,11 +34,11 @@ export const COMPETITIONS: Competition[] = [
     host: 'ENSIA Tech Community',
     year: '2026',
     achievement:
-      '2nd place overall at a four-day national AI datathon for university students in Algeria, across six AI challenges, from video-stream forecasting (Streaming Under Pressure) to open-set galaxy classification (Blind Sky).',
+      '2nd place overall at a four-day national AI datathon for university students in Algeria, across seven AI challenges (one of them secret), from video-stream forecasting (Streaming Under Pressure) to open-set galaxy classification (Blind Sky).',
     repo: '',
     dialog: [
       '* {y}EXAI 2026{w}\n* National AI Datathon, by ENSIA Tech Community.',
-      '* Six AI challenges in four days.',
+      '* Seven AI challenges in four days,\n* one of them secret.',
       '* 2nd place overall.',
     ],
   },

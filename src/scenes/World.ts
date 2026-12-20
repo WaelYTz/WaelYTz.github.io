@@ -992,7 +992,9 @@ export class WorldScene extends Phaser.Scene implements WorldApi {
       case 'trophy': {
         const c = COMPETITIONS.find((k) => k.id === d.comp)!;
         await this.say(c.dialog);
-        return this.linkChoice('* Look at the code?', [['Open code', c.repo]]);
+        if (!c.repo) return;
+        const ask = c.repoLabel ? '* Look at the ' + c.repoLabel.charAt(0).toLowerCase() + c.repoLabel.slice(1) + '?' : '* Look at the code?';
+        return this.linkChoice(ask, [['Open code', c.repo]]);
       }
       case 'shelf': {
         const [q, n] = WAR[d.war];

@@ -75,7 +75,7 @@ export const NPCS: Record<string, Npc> = {
     id: 'knight', name: 'SIR TROPHY', tex: 'npc-knight', voice: 'knight', notice: true,
     chatter: ['HALT!', '*polish polish*', 'Shiny!', 'For the quest!'],
     talk: (n) => pick(n, [
-      ['* SIR TROPHY: HALT! Who approaches the HALL OF RECORDS?', "* SIR TROPHY: Ah, a visitor! I am SIR TROPHY, guardian of WAEL's achievements!", '* SIR TROPHY: Behold! Three trophies! Each one a competition, each one hard-won!', '* SIR TROPHY: You will notice no ranks or scores are written here.', '* SIR TROPHY: ...That is on purpose. A knight values the quest, not the leaderboard!'],
+      ['* SIR TROPHY: HALT! Who approaches the HALL OF RECORDS?', "* SIR TROPHY: Ah, a visitor! I am SIR TROPHY, guardian of WAEL's achievements!", '* SIR TROPHY: Behold! Five trophies! Each one a competition, each one hard-won!', '* SIR TROPHY: Two of them even carry a rank: FIRST at HAICK, SECOND at EXAI!', '* SIR TROPHY: ...But a knight values the quest more than the leaderboard!'],
       ['* SIR TROPHY: I polish them every day. With my sleeve. I have very shiny sleeves.'],
       ['* SIR TROPHY: North of here is a garden where flowers pick their favourite stone.', '* SIR TROPHY: Beyond it, a LEADERBOARD. It is very proud. Too proud. Be careful, {name}.'],
     ]),

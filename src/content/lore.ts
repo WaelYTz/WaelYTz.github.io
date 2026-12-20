@@ -7,6 +7,7 @@ export interface Competition {
   year: string;
   achievement: string;
   repo: string;
+  repoLabel?: string; // link text when the code covers only part of the competition
   dialog: string[];
 }
 
@@ -19,6 +20,7 @@ export const COMPETITIONS: Competition[] = [
     achievement:
       'First place overall at the 6th edition of HAICK, the biggest datathon of School of AI Algiers: five AI challenges, 77.90 overall. Scores: Rescue Run: Autonomous First-Aid Delivery 93.6 · Spatio-Temporal GSM Visualization 83.0 · Have We Met Before? 82.4 · Oasis Desk 68.4 · Token Diet 62.1.',
     repo: 'https://github.com/WaelYTz/haick-oasis-arena-1st-place',
+    repoLabel: 'Code for the Oasis Arena challenge',
     dialog: [
       '* {y}HAICK 2026{w}\n* The biggest datathon of School of AI Algiers.',
       '* Five AI challenges.\n* First place overall: 77.90.',

@@ -58,7 +58,7 @@ export function renderResume(): string {
   const comps = COMPETITIONS.map(
     (c) => `
       <li><strong>${esc(c.title)}</strong>${c.host || c.year ? ` <span class="context">(${[c.host, c.year].filter(Boolean).map(esc).join(', ')})</span>` : ''}<br/>
-      ${esc(c.achievement)}${c.repo ? ' ' + link(c.repo, 'Code') : ''}</li>`,
+      ${esc(c.achievement)}${c.repo ? ' ' + link(c.repo, c.repoLabel ?? 'Code') : ''}</li>`,
   ).join('');
 
   const skills = [...groups.entries()]

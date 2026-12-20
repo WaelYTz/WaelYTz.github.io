@@ -26,12 +26,17 @@ export const COMPETITIONS: Competition[] = [
   },
   {
     id: 'exai',
-    title: 'EXAI',
-    host: '',
-    year: '',
-    achievement: '2nd place.',
+    title: 'EXAI 2026: National AI Datathon',
+    host: 'ENSIA Tech Community',
+    year: '2026',
+    achievement:
+      '2nd place at a four-day national AI datathon for university students in Algeria: six real AI problems, from NLP and computer vision to reinforcement learning.',
     repo: '',
-    dialog: ['* {y}EXAI{w}\n* 2nd place.'],
+    dialog: [
+      '* {y}EXAI 2026{w}\n* National AI Datathon, by ENSIA Tech Community.',
+      '* Six real AI problems in four days.',
+      '* 2nd place.',
+    ],
   },
   {
     id: 'ieee',

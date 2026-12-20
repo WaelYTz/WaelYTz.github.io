@@ -13,15 +13,16 @@ export interface Competition {
 export const COMPETITIONS: Competition[] = [
   {
     id: 'haick',
-    title: 'HAICK 2026: Oasis Arena (Guardians vs Raiders)',
-    host: 'Kaggle',
+    title: 'HAICK 2026: AI hackathon, five challenges',
+    host: 'School of AI Algiers & ESI',
     year: '2026',
     achievement:
-      '1st place in HAICK 2026, and 1st of 11 in Oasis Arena, a two-sided LLM attack-and-defense challenge on Qwen3.5-4B.',
+      'First place overall, 77.90. Challenge scores: Token Diet 62.1 · Rescue Run: Autonomous First-Aid Delivery 93.6 · Have We Met Before? 82.4 · Oasis Desk 68.4 (1st of 11 in the Guardians vs Raiders LLM arena) · Spatio-Temporal GSM Visualization 83.0.',
     repo: 'https://github.com/WaelYTz/haick-oasis-arena-1st-place',
     dialog: [
-      '* {y}HAICK 2026{w}\n* Oasis Arena: Guardians vs Raiders.',
-      '* 1st place in HAICK, and 1st of 11 in the arena.',
+      '* {y}HAICK 2026{w}\n* First place overall: 77.90.',
+      '* Token Diet 62.1. Rescue Run 93.6.\n* Have We Met Before? 82.4.',
+      '* Oasis Desk 68.4, 1st of 11 in the arena.\n* GSM Visualization 83.0.',
     ],
   },
   {

@@ -22,8 +22,8 @@ export function renderCv(s: Site): string {
 <main class="sheet">
   <header class="who">
     <h1>${t(PROFILE.name)}</h1>
-    <p class="full">(${t(PROFILE.short)})</p>
-    <p class="open">${t(`${PROFILE.headline}. ${PROFILE.open}.`)}</p>
+    <p class="full">Wael · Fourth-year computer science student at ESI Algiers</p>
+    <p class="open">${t(PROFILE.open)}</p>
     <ul class="reach">
       <li><a data-mail data-address>${esc(EMAIL_OBFUSCATED)}</a></li>
       ${[PROFILE.site, L.github, L.kaggle, L.linkedin].map((u) => `<li><a href="${u}">${host(u)}</a></li>`).join('')}
@@ -32,21 +32,22 @@ export function renderCv(s: Site): string {
 
   <section aria-labelledby="c-exp"><h2 id="c-exp">Experience</h2>
     ${EXPERIENCE.map((e) =>
-      entry(t(e.what), e.where, e.when ?? '', e.id === 'ooredoo' ? `${bullets(work.cv)}` : ''),
+      entry(e.id === 'ooredoo' ? a({label: e.what, url: work.repo}) : t(e.what), e.where, e.when ?? '', e.id === 'ooredoo' ? bullets(work.cv) : ''),
     ).join('')}
-  </section>
-
-  <section aria-labelledby="c-res"><h2 id="c-res">Competition results</h2>
-    <ul class="ranks">${RESULTS.map((r) => `<li><strong>${r.rank}${ordinal(r.rank)} of ${r.of.toLocaleString('en-US')}</strong> ${t(r.event)}<span>, ${t(r.cv)}</span></li>`).join('')}<li><strong>1st</strong> MCTF, cybersecurity competition, as part of a team</li></ul>
-  </section>
-
-  <section aria-labelledby="c-pro"><h2 id="c-pro">Projects</h2>
-    ${FEATURES.filter((p) => p.id !== 'ooredoo').map(project).join('')}
-    ${['road', 'chowk', 'swarm'].map((id) => project(projectById(id))).join('')}
   </section>
 
   <section aria-labelledby="c-edu"><h2 id="c-edu">Education</h2>
     ${EDUCATION.map((e) => entry(t(PROFILE.schoolFull), '', e.when ?? '', `<p>${t(e.cv ?? e.text)}</p>`)).join('')}
+  </section>
+
+  <section aria-labelledby="c-pro"><h2 id="c-pro">Selected projects</h2>
+    ${FEATURES.filter((p) => p.id !== 'ooredoo').map(project).join('')}
+    ${project(projectById('chowk'))}
+    <div class="online">${['road', 'swarm'].map((id) => project(projectById(id))).join('')}</div>
+  </section>
+
+  <section aria-labelledby="c-res"><h2 id="c-res">Competition results</h2>
+    <ul class="ranks">${RESULTS.map((r) => `<li${r.top ? '' : ' class="online"'}><strong>${r.rank}${ordinal(r.rank)} of ${r.of.toLocaleString('en-US')}</strong> ${t(r.event)}<span>, ${t(r.cv)}</span></li>`).join('')}<li class="online"><strong>1st</strong> MCTF, cybersecurity competition, as part of a team</li></ul>
   </section>
 
   <section aria-labelledby="c-ski"><h2 id="c-ski">Skills and languages</h2>

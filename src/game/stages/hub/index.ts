@@ -14,7 +14,7 @@ const THREAD: Record<string, string> = { monster: '#ef3f60', exam: '#ffc93c', so
 
 /** the sky gets lighter with every finished dream */
 const DAWN: Palette = { ...PALETTES.calm, sky: ['#ffe2bc', '#ffb6d0', '#b392f0', '#6c6cda'], fog: ['#ffd2d4', '#ccaaf3'], shade: '#9d8ce8', ground: ['#9b88f4', '#8aa2fa', '#ba8ef4', '#ffdfef', '#6652c6'] };
-const finished = () => SAVE.done.filter((i) => ORDER.includes(i)).length;
+const finished = () => ORDER.filter(id => id !== 'morning' && SAVE.done.includes(id)).length;
 
 /** the small version of a dream that stands behind its button, front to +z */
 export function landmarkGeo(k: Kit, id: string) {
@@ -39,7 +39,19 @@ export default stage({
   id: 'hub', palette: () => mixPalette(PALETTES.calm, DAWN, Math.min(1, finished() / 11)), tune: 'calm',
   async build(k) {
     const ids = Object.keys(PLACES).filter((i) => i !== 'morning'), paths = ids.map((id) => { const [x, z] = PLACES[id], b = 3 * Math.sin(x * 0.7 + z); return [[0, 1], [x * 0.35 + b * 0.4, 1 + (z - 1) * 0.4], [x * 0.75 - b * 0.3, 1 + (z - 1) * 0.76], [x, z]] as [number, number][]; });
-    const w = k.ground({ H, size: 128, cz: -8, edge: { x: 0, z: -20, r: 47 }, floor: 'quilt', unit: 5.2, darks: ids.map((id) => ({ x: PLACES[id][0], z: PLACES[id][1], r: 1.9 })) }), far = (x: number, z: number) => Math.min(...Object.values(PLACES).map(([a, b]) => Math.hypot(a - x, b - z)), Math.hypot(x, z - 2)), curves = paths.map((p) => curve(p).getSpacedPoints(60)), road = (x: number, z: number) => Math.min(...curves.flat().map((p) => Math.hypot(p.x - x, p.z - z)));
+    const w = k.ground({ H, size: 128, cz: -8, edge: { x: 0, z: -20, r: 47 }, floor: 'quilt', unit: 5.2, darks: ids.map((id) => ({ x: PLACES[id][0], z: PLACES[id][1], r: 1.9 })) });
+    const places = Object.values(PLACES), curves = paths.map((p) => curve(p).getSpacedPoints(60));
+    const points = curves.flat();
+    const far = (x: number, z: number) => {
+      let d = x*x + (z-2)**2;
+      for (const [a,b] of places) d = Math.min(d,(a-x)**2+(b-z)**2);
+      return Math.sqrt(d);
+    };
+    const road = (x: number, z: number) => {
+      let d = Infinity;
+      for (const p of points) d = Math.min(d,(p.x-x)**2+(p.z-z)**2);
+      return Math.sqrt(d);
+    };
     // coloured threads with stitches, and the big sewn buttons
     const th = new Geo(); ids.forEach((id, i) => { const c = curves[i]; th.set(THREAD[id], 60 + i * 3); for (let j = 2; j < 58; j += 2) { const a = c[j], b = c[j + 1]; th.limb([a.x, H(a.x, a.z) + 0.05, a.z], [b.x, H(b.x, b.z) + 0.05, b.z], 0.09, 0.09, 5); } }); k.add(th);
     const btns: Record<string, ReturnType<typeof k.add>> = {}; for (const [id, [x, z]] of Object.entries(PLACES)) { if (id !== 'morning') { const g = new Geo(); W.button(g, THREAD[id], 95, 1.7); btns[id] = k.add(g, { x, z, y: 0.02 }); } if (id !== 'morning' || finished() >= 3) landmark(k, id, x, z); k.spot(id, x, z, 2.1); }
@@ -59,6 +71,18 @@ export default stage({
     find('vec', -4, -24, (g) => { g.set('#fff0dc', 180, PAT.wood).limb([0, 0, 0], [0, 3.3, 0], 0.12, 0.08, 8); g.push().mv(0, 1.35, 0.16); k.signs.board(g, 'NEXT: FIX\nTHIS ONE', 1.9, 182); g.pop(); g.push().mv(0, 3.3, 0).rot(0, 0.6, 0); g.set('#ffc93c', 186).limb([-0.95, 0.05, 0], [0.95, 0.05, 0], 0.04, 0.04, 5); g.push().mv(1.05, 0.05, 0).rot(0, 0, -1.571).lathe([[0.2, -0.1], [1e-4, 0.24]], 4).pop(); g.set('#ef3f60', 188).push().mv(-0.05, 0.52, 0).ball(0.42, 0.32, 0.12, 14).pop(); g.push().mv(0.33, 0.86, 0).ball(0.19, 0.2, 0.1, 10).pop(); g.set('#ffc93c', 189).push().mv(0.56, 0.84, 0).ball(0.1, 0.05, 0.05, 6).pop(); for (const a of [0, 1, 2]) g.set(['#6fd3ff', '#8ff0c0', '#ff86b8'][a], 190 + a).limb([-0.35, 0.56, 0], [-0.8 - 0.05 * a, 1.05 - a * 0.26, 0], 0.09, 0.07, 6); g.pop(); }, 0.35);
     find('medals', 9.6, -14, (g) => { g.set('#fff0dc', 180, PAT.wood); for (const s of [-1, 1]) g.limb([s * 1.15, 0, 0], [s * 1.15, 1.95, 0], 0.09, 0.07, 7); g.set('#ef3f60', 181).tube([[-1.15, 1.85, 0], [0, 1.62, 0], [1.15, 1.85, 0]], 0.035, 5, 5); ([[-0.48, '#ffc93c', '#6fd3ff'], [0.48, '#d98a52', '#ff86b8']] as const).forEach(([x, c, b], i) => { for (const s of [-1, 1]) g.set(b, 183 + i * 4).push().mv(x + s * 0.08, 1.38, 0).rot(0, 0, s * 0.2).box(0.13, 0.55, 0.03, 0.01, 1).pop(); g.set(c, 184 + i * 4).push().mv(x, 0.9, 0.02).rot(1.571, 0, 0).lathe([[1e-4, -0.06], [0.33, -0.06], [0.35, 0], [0.33, 0.06], [1e-4, 0.06]], 22).pop(); g.set('#fff2b0', 185 + i * 4, PAT.glow).push().mv(x, 0.9, 0.1).star(0.17, 0.2).pop(); }); }, -0.4);
     find('qlora', -25, -30, (g) => { W.put(g, 0, 0, 0, (q) => W.schoolDesk(q, 180), 0.92); W.put(g, 0, 0.62, 0.92, (q) => P.parrot(q, 190), 1.05, Math.PI); W.put(g, 0.46, 1.03, -0.16, (q) => W.lamp(q, 198), 0.42); }, 2.6); find('mlscratch', 25, -11, (g) => { g.set('#ffd9a8', 180, PAT.wood).push().mv(0, 0.1, 0).box(2.7, 0.2, 1.1, 0.06, 1).pop(); g.set('#ef3f60', 181).limb([-1.15, 0.3, 0], [-0.55, 1.35, 0], 0.09, 0.09, 8); g.set('#6fd3ff', 182).tube([[-0.3, 0.3, 0], [0.02, 0.34, 0], [0.12, 0.85, 0], [0.24, 1.3, 0], [0.55, 1.34, 0]], 0.09, 8, 5); g.set('#8ff0c0', 183).push().mv(1, 1.32, 0).ball(0.17, 0.17, 0.17, 10).pop(); for (const s of [-1, 1]) { g.limb([1, 1.3, 0], [1 + s * 0.27, 0.85, 0], 0.04, 0.04, 5); g.push().mv(1 + s * 0.27, 0.8, 0).ball(0.14, 0.14, 0.14, 10).pop(); g.limb([1 + s * 0.27, 0.8, 0], [1 + s * 0.27, 0.3, 0], 0.04, 0.04, 5); } }, -0.8);
+    find('mlscratch', 25, -11, g => {
+      // Three painted wooden toys. A line, a sigmoid and a little decision tree.
+      g.set('#fff1ca',182,PAT.wood).push().mv(0,.16,0).box(3.16,.32,.88,.09,2).pop();
+      for(const x of [-1,0,1])g.set('#7658b8',183).push().mv(x,.87,0).box(.93,1.13,.23,.075,2).pop();
+      g.set('#ffcc42',184).limb([-1.29,.56,.16],[-.73,1.18,.16],.065,.065,7);
+      g.set('#ffadc6',185).tube([[-.34,.56,.16],[-.13,.61,.16],[.12,1.13,.16],[.34,1.18,.16]],.065,7,5);
+      for(const s of [-1,1]){
+        g.set('#a8efe2',186).limb([1,1.14,.16],[1+.25*s,.65,.16],.041,.041,6);
+        g.push().mv(1+.25*s,.65,.16).ball(.115,.115,.08,10).pop();
+      }
+      g.set('#ffcc42',187).push().mv(1,1.14,.16).ball(.12,.12,.08,10).pop();
+    },-.74,1.65);
     find('apcs', 31, -32, (g) => { g.set('#5fb4ff', 180).push().mv(0, 0.04, 0).ball(2, 0.08, 1.5, 24).pop(); ([[-0.7, 0.3, '#ef3f60'], [0, 0.3, '#ffc93c'], [-0.35, 0.72, '#6fd3ff'], [0.72, 0.3, '#8ff0c0']] as const).forEach(([x, y, c], i) => g.set(c, 182 + i, PAT.stripes).push().mv(x, y, -0.35).box(0.62, 0.4, 0.95, 0.04, 1).pop()); g.set('#7a5cc4', 188).limb([1.3, 0, -0.4], [1.3, 2.1, -0.4], 0.09, 0.08, 6); g.limb([1.55, 2.05, -0.4], [-0.6, 2.3, -0.4], 0.07, 0.05, 6); g.set('#fff0dc', 189).limb([-0.4, 2.25, -0.4], [-0.4, 1.5, -0.4], 0.02, 0.02, 4); g.set('#fffaf2', 190).push().mv(-0.2, 0.25, 0.75).box(1.1, 0.26, 0.46, 0.1, 2).pop(); g.set('#ff86b8', 191).push().mv(0.08, 0.5, 0.75).box(0.36, 0.3, 0.3, 0.05, 1).pop(); }, -0.7, 1.5);
     // sleepy alarm clocks
     let noise = 0; const clocks = ([[5.7, 2.6, '#7be0cf'], [-7, -8, '#ffb35c'], [12, -20, '#ff9dc6']] as const).map(([x, z, c], i) => { const g = new Geo(); W.clock(g, c, 200 + i * 4); const c0 = Object.assign(k.push('clock', g, { x, z, r: 0.62, m: 2.5, yaw: -x * 0.05 }), { ring: 0, tap: k.tap('Shh, not yet', x, z, 2.6, () => { c0.ring = 0; noise = Math.max(0, noise - 1); k.story.aside('clock:patted', true); void k.hop(c0.o, 0.3); }) }); c0.tap.off = true; return c0; });

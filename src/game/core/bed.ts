@@ -33,7 +33,7 @@ export class Bed {
   readonly zeds: T.Mesh[] = [];
   /** his pig with .crown as an object of its own; hide them when they are somewhere else in the dream */
   readonly pig = new Pig();
-  private lying = new Head('asleep'); private up = new Head('awake'); private sit = new T.Group(); private who_: 'asleep' | 'awake' | 'gone' = 'asleep'; private blinkT = 2;
+  private lying = new Head('asleep', true); private up = new Head('awake'); private sit = new T.Group(); private who_: 'asleep' | 'awake' | 'gone' = 'asleep'; private blinkT = 2;
   private om = 0; private h = 0.3; private hv = 0; private px = 0; private pv = 0; private rx = 0; private rv = 0; private v0 = 0;
   private feet: Foot[] = []; private lastSet = 1; private idle = 0;
   private cloth: { m: T.Mesh; at: number[]; off: number[] }[] = [];
@@ -44,13 +44,13 @@ export class Bed {
 
   constructor(readonly o: BedOpts = {}) {
     this.g.add(this.body); this.body.add(this.inner); this.inner.rotation.y = Math.PI / 2; const M = INK.solid;
-    this.inner.add(B.frame(o).mesh(M));
+    this.inner.add(B.frame({ ...o, crown: o.crown ?? false }).mesh(M));
     const bl = B.blanket(o.blanket, o.pat), tr = B.trim(), bm = bl.mesh(M), tm = tr.g.mesh(M), at: number[] = []; for (let j = 0; j <= 34; j++) for (let i = 0; i <= 34; i++) at.push(i / 34, j / 34);
     for (const [m, a, p] of [[bm, at, bl.p], [tm, tr.at, tr.g.p]] as const) { m.frustumCulled = false; const off: number[] = []; for (let k = 0; k < a.length / 2; k++) { const q = B.blanketPt(a[k * 2], a[k * 2 + 1]); off.push(p[k * 3] - q[0], p[k * 3 + 1] - q[1], p[k * 3 + 2] - q[2]); } this.cloth.push({ m, at: a, off }); this.inner.add(m); }
     if (o.lantern !== false) { this.inner.add(B.pole().mesh(M)); this.lan.position.copy(B.HOOK); this.lan.add(B.lantern().mesh(M)); this.inner.add(this.lan); }
     const up = B.HEAD.up, fw = V(0, 0, 1).addScaledVector(up, -up.z).normalize(), ri = up.clone().cross(fw).normalize(); this.headQ.setFromRotationMatrix(new T.Matrix4().makeBasis(ri, up, fw));
-    this.head.position.copy(B.HEAD.at); this.head.scale.setScalar(1.06); this.head.add(this.lying.g); this.hugG.add(arm().mesh(M), this.pig.g); this.pig.g.position.set(-0.235, 0.735, 0.8); this.pig.g.rotation.set(-0.3, 0.2, -0.06, 'YXZ'); this.pig.g.scale.setScalar(0.92);
-    this.sit.position.set(-0.86, 0.66, 0); this.sit.rotation.y = Math.PI / 2; this.up.g.position.set(0, 1.03, 0.03); this.up.g.scale.setScalar(1.06); this.lapPig.g.position.set(0, 0.2, 0.5); this.lapPig.g.rotation.set(-0.12, 0, 0.05, 'YXZ'); this.lapPig.g.scale.setScalar(0.92); this.sit.add(sitting().mesh(M), this.up.g, this.lapPig.g); this.sit.visible = false;
+    this.head.position.copy(B.HEAD.at); this.head.scale.setScalar(1.06); this.head.add(this.lying.g); this.hugG.add(arm().mesh(M), this.pig.g); this.pig.g.position.set(-.269, .825, .862); this.pig.g.rotation.set(-0.3, 0.2, -0.06, 'YXZ'); this.pig.g.scale.setScalar(1.23);
+    this.sit.position.set(-0.86, 0.66, 0); this.sit.rotation.y = Math.PI / 2; this.up.g.position.set(0, 1.03, 0.03); this.up.g.scale.setScalar(1.06); this.lapPig.g.position.set(0, 0.354, 0.495); this.lapPig.g.rotation.set(-0.12, 0, 0.05, 'YXZ'); this.lapPig.g.scale.setScalar(0.92); this.sit.add(sitting().mesh(M), this.up.g, this.lapPig.g); this.sit.visible = false;
     if (o.sleeper !== false) { this.inner.add(this.head, this.hugG, this.sit); for (let i = 0; i < 3; i++) { const z = B.zed(i).mesh(M); z.frustumCulled = false; this.zeds.push(z); } } else this.who_ = 'gone';
     const L = B.leg(); [[-0.62, 1.12, 0], [0.62, 1.12, 1], [-0.62, -1.12, 1], [0.62, -1.12, 0]].forEach(([hx, hz, set]) => {
       const u = L.u.mesh(M), l = L.l.mesh(M), s = L.s.mesh(M); for (const m of [u, l, s]) { m.frustumCulled = false; this.g.add(m); }
@@ -61,7 +61,19 @@ export class Bed {
   get who() { return this.who_; }
   set who(w) { this.who_ = w; this.head.visible = this.hugG.visible = w === 'asleep'; this.sit.visible = w === 'awake'; for (const z of this.zeds) z.visible = w === 'asleep'; }
   /** what the bed has on its feet: '' (small red slippers), 'slippers' (blue ones with a bobble), 'stripes' */
-  wear(w: B.Wear) { const g = B.leg(w).s.build(); for (const f of this.feet) (f.s as T.Mesh).geometry = g; }
+  private worn: B.Wear = '';
+  wear(w: B.Wear) {
+    if (w === this.worn) return;
+    this.worn = w;
+    const g = B.leg(w).s.build();
+    const old = new Set<T.BufferGeometry>();
+    for (const f of this.feet) {
+      const mesh = f.s as T.Mesh;
+      old.add(mesh.geometry);
+      mesh.geometry = g;
+    }
+    for (const geometry of old) geometry.dispose();
+  }
   /** forward */
   get fx() { return Math.sin(this.yaw); }
   get fz() { return Math.cos(this.yaw); }
@@ -154,8 +166,13 @@ export class Bed {
     // 0 looks out of the right side of the bed, about 1.6 towards his feet, about 3.1 out of the other side
     if (a < -1.57) a += 6.2832; a = clamp(a, 0.395, 2.75);
     if (Math.abs(wrap(a - this.lookWant)) > (sp > 1 ? 0.5 : 0.28)) this.lookWant = a;
-    this.look += (this.lookWant - this.look) * ease(1.9, dt); const s = this.look < 1.42 ? 1 : this.look > 1.72 ? -1 : this.side; this.side = s; this.sideNow += clamp(s - this.sideNow, -dt * 5, dt * 5);
-    this.hugG.scale.z = Math.abs(this.sideNow) < 0.12 ? 0.12 * (Math.sign(this.sideNow) || 1) : this.sideNow; this.hugG.position.y = 0.16 * (1 - Math.abs(this.sideNow));
+    this.look += (this.lookWant - this.look) * ease(1.9, dt); const s = this.look < 1.42 ? 1 : this.look > 1.72 ? -1 : this.side; this.side = s; this.sideNow += clamp(s - this.sideNow, -dt * 2.5, dt * 2.5);
+    // Roll the entire hug around the sleeper's shoulder. Scale stays one, even at the halfway point.
+    const roll = (1 - this.sideNow) * Math.PI / 2;
+    this.hugG.rotation.x = -roll;
+    this.hugG.position.set(0, .734 * (1 - Math.cos(roll)), .734 * Math.sin(roll));
+    this.pig.g.rotation.x = -.28 + roll;
+    this.pig.g.rotation.y = .2 + roll;
     this.nodV += ((-0.02 * clamp(acc, -8, 8) * (this.calm ? 0 : 1) - this.nod) * 60 - this.nodV * 7) * dt; this.nod += this.nodV * dt;
     const breathe = this.calm ? 0 : 0.02 * Math.sin(t * 1.05), talk = this.talk * (0.5 + 0.5 * Math.sin(t * 13)) * (0.6 + 0.4 * Math.sin(t * 7.3)), sway = 0.05 * Math.sin(t * 0.7) + (this.calm ? 0 : 0.05 * clamp(sp / 4) * Math.sin(t * 9));
     const turnQ = new T.Quaternion().setFromAxisAngle(up, this.look), q = turnQ.multiply(this.headQ); this.head.quaternion.copy(q).multiply(new T.Quaternion().setFromEuler(new T.Euler(this.nod + breathe + this.talk * 0.05 * Math.sin(t * 5), 0, sway)));

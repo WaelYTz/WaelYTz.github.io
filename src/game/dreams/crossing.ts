@@ -15,15 +15,15 @@ const crossing: Dream = {
     { id: 'stand', goal: 'Step onto the round stand.', how: 'Walk to the middle of the crossing.', lines: [], win: 'reach:stand' },
     {
       id: 'turn',
-      goal: 'Let the carts through. You can see who is waiting.',
-      how: 'Press the button to turn. The road you face may go.',
+      goal: 'Let 12 carts through.',
+      how: 'Turn toward a queue and wait, or tap a road to give it a green light.',
       lines: [{ who: 'wael', text: 'see, this is the trick. eyes.', means: 'ChowkPilot decides from what a roadside camera would count: queues, waiting time and full exits.' }],
       win: 'count:through=12',
     },
     {
       id: 'lamp',
       goal: 'The small one with the blue lamp goes first.',
-      how: 'Turn until you face it.',
+      how: 'Face the blue lamp to clear its lane.',
       lines: [
         { who: 'narrator', text: 'At the back of a queue, a very small cart with a blue lamp says excuse me.' },
         { who: 'wael', text: 'everyone else can dream a bit longer.', means: 'In simulation, ambulances lost 67% less time than with fixed-time lights.' },
@@ -32,28 +32,27 @@ const crossing: Dream = {
     },
     {
       id: 'fifth',
-      goal: 'A fifth road. Same idea.',
-      how: 'Press the button to turn. The road you face may go.',
+      goal: 'A fifth road. Clear all five.',
+      how: 'Give each queue a green light until the crossing is quiet.',
       lines: [
         { who: 'narrator', text: 'A fifth road unrolls itself and joins in.' },
         { who: 'tock', text: 'That was not there. I have no number for that.' },
-        { who: 'wael', text: 'never seen it before. still know it.', means: 'Tested on three real parts of Hyderabad that it had never seen in training.' },
+        { who: 'wael', text: 'never seen it before. still know it.', means: 'We tested the model in simulations of three Hyderabad neighbourhoods it had never seen in training.' },
       ],
       win: 'count:through=20',
     },
   ],
   end: [
     { who: 'tock', text: 'You looked at them. I never thought of looking.' },
-    { who: 'wael', text: "fifty-nine percent less waiting. you're welcome.", means: 'Average delay was 59% lower than with fixed-time lights. Over lights with sensors the gain was too small to count.' },
+    { who: 'wael', text: "fifty-nine percent less waiting. you're welcome.", means: 'In simulation, average delay fell by 59% compared with fixed-time lights.' },
   ],
   clean: {
-    result: 'A traffic light that looks: 59% less waiting than a fixed timetable, in simulation',
-    part: "With AbderrahmaneTB, for NeuralStorm 2026. Wael's part: the GPU training runs, the time-gap features and choosing the final version.",
+    result: 'ChowkPilot cut average delay by 59% in simulation',
+    part: 'With AbderrahmaneTB for NeuralStorm 2026. Wael ran the final GPU training job, built the time-gap inputs and wrote the tool that scores model checkpoints.',
     what: [
       'ChowkPilot picks the next green light every five seconds, from what a roadside camera can count.',
-      'Tested on three real areas of Hyderabad that it never saw in training.',
-      'Average delay 59% lower and ambulance delay 67% lower than with fixed-time lights.',
-      'Against modern lights with sensors, the difference was too small to be sure of.',
+      'We tested it on three simulated areas of Hyderabad that it never saw in training.',
+      'Compared with fixed-time lights, average delay fell by 59% and ambulance delay by 67%.',
     ],
     links: [
       { label: 'Project page', url: 'https://abderrahmanetb.github.io/chowkpilot/' },

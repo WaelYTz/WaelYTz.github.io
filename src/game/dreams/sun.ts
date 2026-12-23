@@ -13,15 +13,15 @@ const sun: Dream = {
   beats: [
     {
       id: 'comb',
-      goal: 'Comb two of the long dark hairs.',
-      how: 'Step on one end and walk along it to the other.',
+      goal: 'Comb the two long hairs.',
+      how: 'Walk along each dark line. Start at the gold comb.',
       lines: [{ who: 'sun', text: 'The long dark ones. They take weeks to grow and they never sit right.' }],
       win: 'count:combed=2',
     },
     {
       id: 'pieces',
       goal: 'Three short ones in a row. Or is it one?',
-      how: 'Walk along all three in one go.',
+      how: 'Start at the comb and walk across the gaps.',
       lines: [{ who: 'wael', text: 'one hair, three pieces. it thinks it is being subtle.', means: 'A filament often looks broken in a picture, which makes it hard to outline.' }],
       win: 'count:combed=3',
     },
@@ -33,21 +33,24 @@ const sun: Dream = {
         { who: 'sun', text: 'There. Now you may look at me. Briefly.' },
         { who: 'narrator', text: 'The Sun goes down slowly, with the bed on its shoulder. It hums.' },
       ],
-      win: 'talk',
+      win: 'flag:sunset',
     },
   ],
   end: [
-    { who: 'wael', text: "187th best hairdresser out of 1,458. i'll take it.", means: '187th of 1,458 teams in the Solar Filament Segmentation Challenge 2026 on Kaggle, working alone.' },
+    { who: 'wael', text: 'the sun asked me for a second appointment.', means: 'I placed 187th of 1,458 teams in the Solar Filament Segmentation Challenge 2026 on Kaggle.' },
   ],
   clean: {
-    result: '187th of 1,458 teams in the Solar Filament Segmentation Challenge 2026',
-    part: 'Alone, on Kaggle.',
+    result: 'Top 13% in Solar Filament Segmentation 2026',
+    part: 'I competed solo and placed 187th of 1,458 teams on Kaggle.',
     what: [
-      'The task: find every filament in photos of the Sun and draw its exact outline.',
+      'My task was to trace the outlines of solar filaments in images of the Sun.',
       'Filaments are long, dark clouds of cooler gas that hang above the surface.',
-      'The code is not public.',
+      'I had to follow a filament across gaps and distinguish it from nearby sunspots, the freckles in this dream.',
     ],
-    links: [{ label: 'Competition', url: 'https://www.kaggle.com/competitions/filament-segmentation-2026' }],
+    links: [
+      { label: 'Leaderboard', url: 'https://www.kaggle.com/competitions/filament-segmentation-2026/leaderboard' },
+      { label: 'Competition', url: 'https://www.kaggle.com/competitions/filament-segmentation-2026' },
+    ],
   },
 };
 export default sun;
@@ -58,10 +61,9 @@ export const asides: Record<string, Line[]> = {
     { who: 'wael', text: 'long and dark is hair. round and dark is none of my business.', means: 'Sunspots are dark too, but round. Telling the two apart is part of the task.' },
   ],
   'combed:1': [{ who: 'sun', text: 'Oh. That is nice. Do not stop.' }],
-  'combed:2': [{ who: 'sun', text: 'Put a bow in it. I am worth a bow.' }],
-  'comb:left': [{ who: 'sun', text: 'You stopped in the middle. Now it is worse.' }],
+  'comb:left': [{ who: 'sun', text: 'I left the comb right where you stopped.' }],
 };
 export const hints: Record<string, string[]> = {
-  comb: ['One end of a dark hair is glowing.', 'Step on the glowing end and walk along the dark line.'],
+  comb: ['The little comb marks your place.', 'Press the gold button to walk to the next section.'],
   pieces: ['The three short ones point at each other.', 'Start at the glowing end and keep walking, across the gaps too.'],
 };

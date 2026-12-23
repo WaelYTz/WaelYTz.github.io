@@ -1,0 +1,120 @@
+/* Sky, paper aeroplane and little things to discover above the fold. */
+.hero .scene .sky-switch { pointer-events:auto; background:transparent; cursor:pointer; padding:0; border:none; color:var(--paper); border-radius:50%; aspect-ratio:1; }
+.sky-switch span { position:absolute; bottom:99%; right:67%; width:max-content; color:#fff5c0; font:600 clamp(14px,1.28vw,22px)/1 var(--hand); rotate:-7deg; transition:transform .35s; text-shadow:1px 2px #452076; }
+.sky-switch span::after { content:' ↘'; display:inline-block; font-size:1.4em; translate:.1em .23em; }
+.sky-switch:hover span { transform:translateY(-4px) rotate(4deg); }
+.morning-sun,.moon,.tw,.peach { transition:opacity .65s ease,translate .85s cubic-bezier(.24,.76,.3,1); }
+.morning-sun { opacity:0; translate:0 80%; aspect-ratio:1; }
+.morning-sun .sun { width:110%; margin:-5%; height:auto; overflow:visible; }
+.peach { opacity:0; position:absolute; inset:0; background:linear-gradient(175deg,#322974 1%,#667bce 26%,#feb4a3 43%,#fff6bc 60%,#ffd499); }
+.daylight .peach,.daylight .morning-sun { opacity:1; translate:none; }
+.daylight :is(.tw,.moon,.sky-activity,.star) { opacity:0; translate:0 -120%; animation:none; }
+.daylight .land { filter:hue-rotate(34deg) saturate(.8) brightness(1.15); }
+.daylight :is(.c1,.c2){filter:brightness(1.24) saturate(.6)}
+.daylight .sky-switch span {color:var(--ink);text-shadow:1px 1px #ffe8ae}
+.daylight .scene::after {background:linear-gradient(94deg,#1b1259f7 0%,#241769c9 32%,#24176900 60%)}
+.daylight .rays { transform-origin:center;animation:solar 70s linear infinite; }
+@keyframes solar {to{transform:rotate(360deg)}}
+.eleven { display:none; position:absolute; right:0; top:0; width:47%; max-height:25%; pointer-events:none; filter:drop-shadow(0 3px 2px #2417504d); }
+.garland .eleven { display:block; }
+.garland .charm { animation:charm 4s calc(-.45s * var(--i)) ease-in-out infinite alternate; }
+.garland .sky-switch span {display:none}
+@keyframes charm {from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}
+.letter-flight {position:absolute;top:16%;left:44%;width:23%;overflow:visible;pointer-events:none;opacity:0}
+.motion-on .letter-flight {opacity:1}
+.mail-plane { offset-path:path("M5 121C88 134 200 41 129 47C52 53 159 176 377 26");offset-anchor:0 0;animation:fly 14s -1s ease-in-out infinite; }
+.flight-path {animation:trace 14s -1s ease-in-out infinite}
+@keyframes fly {0%,4%{offset-distance:0%;opacity:0}8%{opacity:1}35%{opacity:1}39%,100%{opacity:0;offset-distance:100%}}
+@keyframes trace {0%,6%{opacity:0;stroke-dashoffset:0}20%,29%{opacity:.85}42%,100%{opacity:0;stroke-dashoffset:-114}}
+.wael .quip { display:none;position:absolute; width:max-content; left:48%; bottom:98%; translate:-50% 0; rotate:-6deg; background:var(--paper); color:var(--ink); border:2.5px solid var(--ink); border-radius:18px 16px 21px 14px; padding:.4em .9em; font:600 clamp(14px,1.36vw,21px)/1.3 var(--hand); box-shadow:0 3px var(--ink); }
+.quip::after {content:"";position:absolute;left:55%;top:100%;width:12px;height:12px;background:var(--paper);border:solid var(--ink);border-width:0 3px 3px 0;rotate:45deg;translate:0 -6px}
+.teasing .quip { display:block;animation:quip .36s cubic-bezier(.25,1.66,.4,1) both; }
+.leaving :is(.quip,.sky-switch span,.letter-flight) { display:none; }
+@keyframes quip {from{transform:scale(.55) translateY(20px);opacity:0}to{transform:none}}
+/* Hand lettering and a short route straight to the evidence. */
+.name h1 {position:relative}
+.swoop {position:absolute; pointer-events:none; width:97%; left:0; top:98%; height:.25em}
+.swoop path {stroke-dasharray:1}
+.intro .does {margin-top:.78em}
+.intro .mini {margin-right:.45em;flex-shrink:0}
+.intro .open span:first-child::before {content:"";display:inline-block; width:.55em; height:.55em; background:#96ffca; border-radius:100%; margin-right:.54em; vertical-align:.05em; box-shadow:0 0 0 4px #96ffca25}
+.motion-on .swoop path {animation:sign .94s .27s ease-out both}
+.motion-on .open span:first-child::before {animation:available 3.8s 1s ease-in-out infinite}
+@keyframes available {45%{box-shadow:0 0 0 7px #96ffca08}}
+@keyframes sign {from{stroke-dashoffset:1}to{stroke-dashoffset:0}}
+.motion-on .intro :is(.name,.does,.open,.who,.go,.me,.internship) {animation:arrive .54s cubic-bezier(.2,.76,.22,1) both}
+.motion-on .intro :is(.does,.open,.who) {animation-delay:.08s}
+.motion-on .intro :is(.go,.me,.internship) {animation-delay:.14s}
+@keyframes arrive {from{opacity:.22;transform:translateY(10px)}to{opacity:1;transform:none}}
+@media(min-width:1200px) {
+ .wins li + li::before {content:'';position:absolute;top:6%;bottom:0;left:calc(-1 * clamp(9px,1.2vw,22px));border-left:2px dashed #d6c9de}
+}
+.pin {width:clamp(32px,2.9vw,49px);height:auto;margin-right:.18em;vertical-align:baseline;rotate:-9deg;transform-origin:50% 14%;transition:rotate .25s}
+.wins .rank {display:flex;align-items:baseline;gap:6px}
+.wins .rank .pin {align-self:center}
+.wins li:has(.medal:is(:hover,:focus-visible)) .pin {rotate:14deg}
+.wins .medal {text-decoration:none}
+.wins .medal:is(:hover,:focus-visible){text-decoration:underline}
+.wins .medal::after {position:absolute;inset:0;content:''}
+.motion-on .wins.in-view .pin {animation:medal .63s .24s cubic-bezier(.32,1.6,.6,1) backwards}
+@keyframes medal {from{transform:translateY(-8px) rotate(22deg) scale(.7)}}
+.results tbody tr:target {background-color:#fff0a9;}
+.reading {position:absolute;bottom:-1px;left:0;width:100%;height:3px;pointer-events:none}
+.reading::before {content:"";position:absolute;inset:0;background:#ffcc50;transform-origin:left;transform:scaleX(var(--read,0))}
+.reading i {position:absolute;left:clamp(7px,calc(100% * var(--read,0)),100% - 7px);top:-5px;width:14px;height:14px;translate:-50%;background:#ffce54;clip-path:polygon(50% 0,65% 36%,100% 39%,73% 64%,83% 100%,50% 80%,18% 100%,25% 64%,0% 39%,36% 36%);opacity:clamp(0,calc(var(--read,0) * 120),1)}
+.bar nav [aria-current] {color:#ffda72}
+.chapter { display:inline-flex; justify-content:center; align-items:center; min-width:2.3em; padding:.28em .48em; border:2px solid var(--ink); background:var(--gold); color:var(--ink); font:600 .8em/1 var(--hand); rotate:-6deg; border-radius:7px 5px 10px 6px; margin-right:.52em; box-shadow:0 2px var(--ink); }
+.motion-on :is(.band .in.in-view header,.more li.in-view,.facts3 section.in-view,.freelance li.in-view){animation:page-up .62s cubic-bezier(.21,.9,.3,1) both}
+@keyframes page-up {from{transform:translateY(19px);opacity:.45}to{transform:none}}
+.motion-on :is(.nums li,.chapter) {transition:transform .32s}
+.motion-on :is(.nums li,.chapter):hover {transform:translateY(-4px) rotate(-2deg)}
+.more li,.results tbody tr {transition:background-color .25s}
+.more li:hover,.results tbody tr:hover {background-color:#ffeb993d}
+.band .links {align-items:center;gap:6px 22px}
+.band .links a:first-child {display:inline-flex;align-items:center;gap:.64em;background:var(--ink);color:var(--paper);padding:0 1.1em;text-decoration:none;border-radius:12px 9px 15px 8px;border:2px solid var(--ink)}
+.band.oasis .links a:first-child {color:var(--ink);background:var(--paper)}
+.band .links a:first-child::before {content:'</>';font:600 1em var(--hand);color:#ffc741}
+.band.oasis .links a:first-child::before {color:#623eb1}
+.band .links a:first-child:is(:hover,:focus-visible){background:var(--gold);color:var(--ink)}
+.band .links a:first-child:is(:hover,:focus-visible)::before{color:var(--ink)}
+@media(max-width:1000px){
+  .intro .mini {display:none}
+  .letter-flight {display:none}
+}
+@media(max-width:760px),(max-aspect-ratio:1/1) {
+  .sky-switch span {display:none}
+  .daylight .scene::after {background:linear-gradient(180deg,#1c1458f7 12%,#261959d9 44%,#26195900 67%)}
+  .garland .eleven {top:auto;bottom:31%;left:0;width:59%}
+  .wael .quip {bottom:100%;left:39%;font-size:14px}
+}
+@media(max-width:760px){
+  .wins li{grid-template-columns:9.1em 1fr}
+  .wins .rank{font-size:14px;gap:4px}
+  .wins .pin {width:25px;margin-right:0}
+  .intro .does{margin-top:.72em}
+  .intro .go {gap:6px}
+}
+@media(max-width:365px){.wins .pin {display:none}.wins li {grid-template-columns:7.4em 1fr}.wins .rank b{font-size:1.95rem}}
+.intro .open{max-width: min(45.5vw,35em);text-wrap:balance}
+.intro .who{font-size:clamp(15px,1.19vw,19px)}
+.intro .me{gap:0 clamp(12px,1.45vw,24px);width:fit-content}
+.me [data-summary]{border:none;background:none;color:#ffdc81;font:inherit;padding:0;min-height:44px;cursor:pointer;text-decoration:underline;text-underline-offset:.19em;white-space:nowrap}
+.me [data-summary]:hover {color:white}
+.brief{color:var(--ink);border:3px solid var(--ink);border-radius:24px 17px 21px 15px;box-shadow:0 7px 0 var(--ink);padding:clamp(18px,3vw,32px);width:min(630px,94vw);max-height:90dvh;background:var(--paper);overflow:auto;overscroll-behavior:contain;line-height:1.42}
+.brief::backdrop{background:#120940b8}
+.brief form{float:right;margin-left:8px}
+.brief button{min-height:42px;min-width:42px;padding:0;font-size:24px}
+.brief .eyebrow{font:600 1.1em var(--hand);color:#6a37ac}
+.brief h2{font-size:clamp(24px,3vw,34px);margin:.25em 0 .45em}
+.brief .tools{font-weight:800;margin:.6em 0}
+.brief .btn{color:var(--ink);text-decoration:none}
+.brief li{padding:.56em 0;border-top:2px dashed #d3bfdc}
+.brief li a{font-weight:800;color:#562f9e;margin-right:.3em}
+.brief>div{display:flex;gap:12px;flex-wrap:wrap;margin-top:12px}
+.motion-on .brief[open] {animation:page-up .25s both}
+html:has(.brief[open]){overflow:hidden}
+.tour-foot {margin-left:10px;font-weight:700}
+.band .links [data-subject],.more .links [data-subject]{text-decoration-style:dotted}
+@media(max-width:1150px){.intro .quick-tour{display:none}}
+@media(max-width:760px),(max-aspect-ratio:1/1){.intro .open{max-width:100%}.intro .me [data-summary]{font-size:clamp(14px,3.7vw,16px)}.intro .who{font-size:14px}}
+@media(max-width:375px){.intro .me{column-gap:10px}.intro .me :is(a,[data-summary]){font-size:13px}}

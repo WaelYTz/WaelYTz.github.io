@@ -12,30 +12,37 @@ const socks: Dream = {
   ],
   beats: [
     {
+      id: 'open',
+      goal: 'Open the sock shop.',
+      how: 'Tap the star or walk to it.',
+      lines: [],
+      win: 'flag:open',
+    },
+    {
       id: 'chair',
-      goal: 'Find socks for the chair.',
-      how: 'Read the tags and pick one.',
-      lines: [{ who: 'chair', text: 'Sorry. Four feet. A loud floor. The neighbours write letters. Sorry.' }],
+      goal: 'Four quiet feet, please.',
+      how: 'Tap a sock or choose its tag.',
+      lines: [],
       choices: [
         {
-          text: 'The grey one. "Everybody takes me."',
+          text: 'Grey · "Best seller."',
           effect: 'retry pose:grey:proud',
           reply: [
             { who: 'grey', text: 'Everybody takes me. Everybody.' },
             { who: 'chair', text: 'Thank you. I already have nine of these. Sorry.' },
-            { who: 'wael', text: "popular isn't the same as right.", means: 'A plain list of popular courses even won one test, because most had been sent to everybody. The report says so.' },
+            { who: 'wael', text: 'the chair would like a second opinion. or four.', means: 'Wael combined five signals to match courses to the needs of each position. The app explains each recommendation.' },
           ],
         },
         {
-          text: 'Four felt ones. "For feet that make noise."',
+          text: 'Felt ×4 · "Silent steps."',
           effect: 'fitted+1 pose:chair:happy',
           reply: [
             { who: 'narrator', text: 'The chair walks up and down. You cannot hear a thing.' },
-            { who: 'chair', text: 'Oh. Sorry. I mean: thank you.' },
+            { who: 'chair', text: 'Oh. Sorry. I mean, thank you.' },
           ],
         },
         {
-          text: 'A long one. "For one cold leg."',
+          text: 'Long · "One cold leg."',
           effect: 'retry',
           reply: [{ who: 'chair', text: 'One. For four feet. They could take turns. Sorry.' }],
         },
@@ -44,17 +51,17 @@ const socks: Dream = {
     },
     {
       id: 'flamingo',
-      goal: 'Next foot: the flamingo.',
-      how: 'Read the tags and pick one.',
-      lines: [{ who: 'flamingo', text: 'I need one sock. One. Every shop sells me two.' }],
+      goal: 'One long leg. Just one.',
+      how: 'Tap a sock or choose its tag.',
+      lines: [],
       choices: [
         {
-          text: 'A lovely pair. "For two feet."',
+          text: 'A pair · "Two feet."',
           effect: 'retry',
           reply: [{ who: 'flamingo', text: 'Look at me. Count.' }],
         },
         {
-          text: 'A long one. "For one cold leg."',
+          text: 'Long · "One cold leg."',
           effect: 'fitted+1 pose:flamingo:happy',
           reply: [
             { who: 'flamingo', text: 'One. Finally. Somebody looked at the leg.' },
@@ -62,7 +69,7 @@ const socks: Dream = {
           ],
         },
         {
-          text: 'The grey one. "Everybody takes me."',
+          text: 'Grey · "Best seller."',
           effect: 'retry pose:grey:proud',
           reply: [
             { who: 'grey', text: 'Everybody ta-' },
@@ -75,14 +82,11 @@ const socks: Dream = {
     {
       id: 'snake',
       goal: 'Next foot. Wait.',
-      how: 'Read the tags and pick one. Or do not.',
-      lines: [
-        { who: 'snake', text: 'I heard there are sssocks.' },
-        { who: 'narrator', text: 'The snake has no feet. The snake knows.' },
-      ],
+      how: 'Try a sock or ring for help.',
+      lines: [],
       choices: [
         {
-          text: 'The longest one, for sure.',
+          text: 'The longest sock.',
           effect: 'retry pose:snake:sock',
           reply: [
             { who: 'snake', text: 'It isss dark in here.' },
@@ -90,7 +94,7 @@ const socks: Dream = {
           ],
         },
         {
-          text: "I'm not sure. Let's ask a person.",
+          text: 'Unsure. Ask a person.',
           effect: 'fitted+1 pose:snake:happy',
           reply: [
             { who: 'narrator', text: 'A person comes by with a scarf. Nobody else had thought of a scarf.' },
@@ -103,27 +107,27 @@ const socks: Dream = {
     },
     {
       id: 'bed',
-      goal: 'The last customer has four feet and walked all night.',
-      how: 'It is you. Take the ones you like.',
-      lines: [{ who: 'narrator', text: 'The bed looks at its own feet. Nobody has ever asked.' }],
+      goal: 'Last customer of the night.',
+      how: 'It is you. Take your favourites.',
+      lines: [],
       choices: [
-        { text: 'Soft slippers. "For feet that walked enough."', effect: 'fitted+1 pose:bed:slippers', reply: [{ who: 'narrator', text: 'From now on the bed makes no sound at all. It is very proud of that.' }] },
-        { text: 'Stripy socks. "For when nobody is looking."', effect: 'fitted+1 pose:bed:stripes', reply: [{ who: 'narrator', text: 'Somebody is always looking. The stripes are excellent.' }] },
+        { text: 'Soft slippers · "For tired feet."', effect: 'fitted+1 pose:bed:slippers', reply: [{ who: 'narrator', text: 'Now its footsteps make no sound at all. The bed is very proud of that.' }] },
+        { text: 'Stripes · "When nobody looks."', effect: 'fitted+1 pose:bed:stripes', reply: [{ who: 'narrator', text: 'Somebody is always looking. The stripes are excellent.' }] },
       ],
       win: 'choice',
     },
   ],
   end: [
-    { who: 'wael', text: 'every sock came with a reason. "because i said so" is for home.', means: 'Internship at Ooredoo Algérie: three courses for every position, each with a reason in plain words.' },
+    { who: 'wael', text: 'every sock came with a reason. "because i said so" is for home.', means: 'At Ooredoo Algérie, Wael built a tool that recommends three courses per position and explains each one.' },
   ],
   clean: {
-    result: 'The right training course for each of 1,059 job positions, with a reason',
-    part: "Wael's AI internship at Ooredoo Algérie, September to October 2026. Not an official product.",
+    result: 'Three course recommendations for each of 1,059 job positions',
+    part: 'Wael built this prototype during his AI internship at Ooredoo Algérie, September to October 2026.',
     what: [
-      'Compares 1,059 positions with 10,765 courses in English and French and suggests the best three.',
-      'Every suggestion says why in plain words. Doubtful ones are marked for a person to check.',
-      'Three language models were compared before one was picked. A few courses that got suggested to everybody were found and held back.',
-      'Everything runs on one computer, so employee data never leaves it.',
+      'The recommender searches a catalogue of 10,765 courses in English and French.',
+      'Wael compared three ways to match text and used five signals to rank courses.',
+      'The app explains each suggestion in plain language and flags uncertain matches for review.',
+      'It runs locally to keep employee data on one computer.',
     ],
     links: [{ label: 'Code', url: 'https://github.com/WaelYTz/ooredoo-training-recommender' }],
   },
@@ -131,11 +135,19 @@ const socks: Dream = {
 export default socks;
 
 export const asides: Record<string, Line[]> = {
+  chair: [{ who: 'chair', text: 'Four feet. A loud floor. The neighbours write letters. Sorry.' }],
+  flamingo: [{ who: 'flamingo', text: 'I need one sock. One. Every shop sells me two.' }],
+  snake: [
+    { who: 'snake', text: 'I heard there are sssocks.' },
+    { who: 'narrator', text: 'The snake has no feet. The snake knows.' },
+  ],
+  bed: [{ who: 'narrator', text: 'The bed looks at its own feet. Nobody has ever asked.' }],
   line: [{ who: 'narrator', text: 'The wind reads every tag, one after the other.' }],
   grey: [{ who: 'grey', text: 'You know me. Everybody knows me.' }],
 };
 export const hints: Record<string, string[]> = {
-  chair: ['What is the problem: cold feet, or noise?', 'The felt ones are made for feet that make noise.'],
+  open: ['Follow the path to the gold button.', 'Tap the gold button to walk straight to it.'],
+  chair: ['What keeps the neighbours awake?', 'The felt ones are made for feet that make noise.'],
   flamingo: ['Count the feet.', 'The long one is made for one leg.'],
   snake: ['Maybe none of these is right.', 'Ask a person.'],
 };

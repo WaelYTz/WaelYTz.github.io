@@ -11,7 +11,7 @@ h1 { font-size: clamp(2.4rem, 6vw, 3.4rem); line-height: 1.05; }
 .reach a { overflow-wrap: anywhere; }
 section { margin-top: 1.9em; }
 h2 { font-size: 1.5rem; padding-top: .55em; margin-bottom: .45em; background: url("../site/line.svg") 0 0 / 100% 7px no-repeat; }
-article + article { margin-top: 1.05em; }
+article + article, article + .online { margin-top: 1.05em; }
 article header { display: flex; flex-wrap: wrap; gap: 0 .7em; align-items: baseline; }
 h3 { font-size: 1.125rem; line-height: 1.4; letter-spacing: 0; }
 .when { margin-left: auto; font-weight: 700; }
@@ -36,21 +36,25 @@ dt { font-weight: 700; }
 
 @page { size: A4; margin: 11mm 14mm 10mm; }
 @media print {
-  body { background: #fff; color: #000; font-size: 9pt; line-height: 1.36; font-variant-ligatures: none; }
-  .tools { display: none; }
+  body { background: #fff; color: #000; font-family: Arial, sans-serif; font-size: 10pt; line-height: 1.32; font-variant-ligatures: none; }
+  .tools, .online { display: none; }
   .sheet { max-width: none; margin: 0; padding: 0; border: 0; border-radius: 0; background: none; }
-  a { text-decoration: none; }
+  a { color: #231856; text-decoration: underline; text-underline-offset: .12em; text-decoration-thickness: .055em; }
+  .reach a { text-decoration: none; }
+  .reach { font-size: 10pt; }
   h1 { font-size: 23pt; }
-  .full { font-size: 10.5pt; }
+  .full { margin-top: 2.5pt; font-size: 10.5pt; }
   .open, .reach { margin-top: 1pt; }
   .reach { gap: 0 1.3em; }
   section { margin-top: 7.5pt; }
   h2 { font-size: 11.5pt; padding-top: 4pt; margin-bottom: 2pt; background: none; border-top: .8pt solid #1b0e45; }
-  h3 { font-size: 9.6pt; line-height: 1.36; }
+  h3 { font-size: 10.5pt; line-height: 1.36; }
   article { break-inside: avoid; }
   article + article { margin-top: 3.6pt; }
   article li { margin-top: .5pt; }
-  .ranks { gap: 0 2em; }
+  .ranks { display:block; }
   dl { gap: 0; }
-  dl div { grid-template-columns: 9.5em 1fr; }
+  dl div { display: block; }
+  dt, dd { display: inline; }
+  dt { margin-right: .7em; }
 }

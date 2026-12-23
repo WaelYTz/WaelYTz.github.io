@@ -20,5 +20,16 @@ const DRAW: Record<string, (g: Geo) => void> = {
 /** where on the blanket: across, towards the headboard, size, turn */
 const SPOT: Record<string, [number, number, number, number]> = { monster: [-0.46, -1.0, 0.5, 2.6], robots: [0.44, -1.02, 0.52, 3.5], traffic: [0.02, -1.08, 0.5, 3.3], exam: [-0.5, -0.62, 0.42, 2.7], slide: [0.52, -0.6, 0.44, 3.8], sea: [0.5, -0.2, 0.5, 3.5], road: [0.05, -0.78, 0.46, 0.7], crossing: [-0.52, -0.24, 0.46, 3], sun: [0.05, -0.42, 0.5, 3.14], hill: [-0.25, -0.82, 0.55, 3.4] };
 export function souvenirs(done: string[]) {
-  const all = new T.Group(); for (const id of done) { const f = DRAW[id], p = SPOT[id]; if (!f || !p) continue; const g = new Geo(); f(g); const m = g.mesh(INK.solid); m.position.set(p[0], top(-p[1], p[0]) - 0.02, p[1]); m.rotation.y = p[3]; m.scale.setScalar(p[2]); all.add(m); } return all;
+  const all = new T.Group();
+  // The sock shop's keepsake is worn on the feet. The full set adds a gold garland.
+  if (done.includes('socks') && Object.keys(DRAW).every(id=>done.includes(id))) {
+    const g = new Geo();
+    const cord = (x:number):[number,number,number] => [x,.19+.42*x*x,-1.38];
+    g.set('#ffe292',172,PAT.glow).tube([cord(-.68),cord(-.34),cord(0),cord(.34),cord(.68)],.018,7,5);
+    for(const x of [-.53,-.27,0,.27,.53]) {
+      g.set('#ffcf43',173,PAT.glow).push().mv(...cord(x)).rot(0,Math.PI,x*.5).star(x===0?.154:.10).pop();
+    }
+    all.add(g.mesh(INK.solid));
+  }
+  for (const id of done) { const f = DRAW[id], p = SPOT[id]; if (!f || !p) continue; const g = new Geo(); f(g); const m = g.mesh(INK.solid); m.position.set(p[0], top(-p[1], p[0]) - 0.02, p[1]); m.rotation.y = p[3]; m.scale.setScalar(p[2]); all.add(m); } return all;
 }

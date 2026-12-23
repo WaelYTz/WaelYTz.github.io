@@ -22,6 +22,8 @@ export interface Line {
   text: string;
   /** the clean version, shown behind the "what he means" button */
   means?: string;
+  /** Keep the path ahead visible when speech takes up most of a phone screen. */
+  belowOnPhone?: boolean;
 }
 
 export interface Choice {
@@ -42,6 +44,8 @@ export interface Beat {
   lines: Line[];
   choices?: Choice[];
   win: string;
+  /** Read the lines at caption speed, even when the story waits for all of them. */
+  auto?: boolean;
   /** beat to go to when this one is over; the one below it when left out, 'end' to finish the dream */
   next?: string;
 }

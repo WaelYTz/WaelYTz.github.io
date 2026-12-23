@@ -37,14 +37,14 @@ const opening: Dream = {
       win: 'talk',
     },
   ],
-  end: [{ who: 'wael', text: "if anyone asks... i'm working.", means: 'Looking for an internship and for remote freelance work in AI.' }],
+  end: [{ who: 'wael', text: "if anyone asks... i'm working.", means: 'Looking for an AI/ML job, an internship or remote freelance work.' }],
   clean: {
     result: 'Zitouni Ouail Imad Eddine builds AI models and agents',
     part: 'Computer science student at ESI Algiers, 2023 to 2028, now in the fourth of five years.',
     what: [
       '1st of 11 teams at HAICK 2026 and 2nd of 22 at EXAI 2026, both with team BlackWater.',
       'On Kaggle in 2026: 22nd of 689 with BlackWater, and 51st of 801 alone.',
-      'Open to internships and remote freelance work.',
+      'Open to AI/ML jobs, internships and remote freelance work.',
     ],
     links: [
       { label: 'CV', url: 'https://waelytz.github.io/resume/' },

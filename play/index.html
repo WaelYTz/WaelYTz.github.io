@@ -17,25 +17,28 @@
     <link rel="stylesheet" href="/src/game/ui/ui.css" />
     <meta property="og:image" content="https://waelytz.github.io/og.jpg" />
 </head>
-  <body>
-    <canvas id="c" aria-label="A bed on four wooden legs carries a sleeping boy through a purple dream land."></canvas>
+  <body class="loading">
+    <div id="load" role="status"><strong aria-hidden="true">✦</strong> Tucking in the piglet…</div>
+    <button class="btn" id="skipIntro" type="button">Skip intro</button>
+    <canvas id="c" aria-label="A walking bed carries Wael through a purple dreamland as he hugs a crowned pig plushie."></canvas>
     <main id="title">
-      <h1>Don't Wake Wael</h1>
-      <p>Wael builds AI models and agents, and is asleep. The bed is not.</p>
+      <a class="back-site" href="/">← Portfolio</a>
+      <h1>Don't Wake<br><em>Wael</em></h1>
+      <p>One sleeping AI student. One runaway bed.<br>Eleven dreams about the things I build and love.</p>
       <div class="row">
-        <button id="go" class="btn gold" type="button" aria-disabled="true">Fluffing the pillow...</button>
-        <button id="drive" class="btn" type="button">Let the bed drive (1 minute)</button>
-        <button id="facts" class="btn" type="button">Just the facts</button>
-        <a class="btn" href="/resume/">CV</a>
+        <button id="go" class="btn gold" type="button">Start the night</button>
+        <button id="drive" class="btn" type="button">1-minute tour</button>
+        <button id="quilt" class="btn" type="button">Dream map</button>
+        <button id="facts" class="btn" type="button">Project facts</button>
       </div>
     </main>
     <div id="ui"></div>
     <section id="nogl" hidden>
-      <h2>Your browser cannot show the dream.</h2>
-      <p>It needs WebGL 2. The facts work everywhere:</p>
-      <div class="links"><a class="btn gold" href="/">Projects and results</a> <a class="btn" href="/resume/">CV</a></div>
+      <h2>The dream couldn’t load.</h2>
+      <p>The game needs WebGL 2. You can still explore all the projects and results.</p>
+      <div class="links"><a class="btn gold" href="/">Projects and results</a> <a class="btn" href="/resume/">CV</a> <a class="btn" href="/play/?title" target="_top">Try again</a></div>
     </section>
-    <noscript><p style="position:fixed;left:18px;bottom:18px;background:#fffaf2;padding:10px 14px">The game needs JavaScript. The <a href="/">projects</a> and the <a href="/resume/">CV</a> work without it.</p></noscript>
+    <noscript><style>#load{display:none}</style><p style="position:fixed;left:18px;bottom:18px;background:#fffaf2;padding:10px 14px">The game needs JavaScript. The <a href="/">projects</a> and the <a href="/resume/">CV</a> work without it.</p></noscript>
     <script type="module" src="/src/game/main.ts"></script>
   </body>
 </html>

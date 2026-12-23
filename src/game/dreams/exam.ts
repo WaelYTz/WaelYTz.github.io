@@ -61,9 +61,9 @@ const exam: Dream = {
     },
   ],
   end: [
-    { who: 'tick', text: 'Pens down. Second place. By this much.' },
-    { who: 'narrator', text: 'The clock holds its hands almost together.' },
-    { who: 'wael', text: '0.21... i have sneezed further than that.', means: '2nd of 22 teams: 96.251 points, 0.21 behind first.' },
+    { who: 'tick', text: 'Pens down. Second place. Two perfect papers.' },
+    { who: 'narrator', text: 'The clock holds up two hands.' },
+    { who: 'wael', text: 'a hundred on the secret one. keep that part loud.', means: 'BlackWater placed 2nd of 22 teams with 96.251 points.' },
   ],
   clean: {
     result: '2nd of 22 teams at EXAI 2026, the National AI Datathon',
@@ -71,10 +71,9 @@ const exam: Dream = {
     what: [
       'Seven AI challenges in four days, one of them kept secret. Organised by ENSIA Tech Community.',
       '1st in Tarqim and in the secret challenge, Hamma Trees, with 100 points each.',
-      '3rd in Harvest, 5th in Pulse, 6th in Miniature, 8th in Blind Sky and in DroneRescue.',
-      'Total 96.251 points, 0.21 behind first place. The boards are private, so there is nothing to link.',
+      'BlackWater scored 96.251 points overall.',
     ],
-    links: [],
+    links: [{ label: 'All results', url: '/#results' }],
   },
 };
 export default exam;

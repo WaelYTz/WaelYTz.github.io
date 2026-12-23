@@ -4,14 +4,24 @@ One dream = one folder: `src/game/stages/<id>/index.ts`, same id as in `src/game
 Words, goals, choices and win rules are already in the dream file; DESIGN.md section 7 says what must be in the place. **You only build the place and set the counters and flags.**
 Copy from `stages/hill/index.ts` (short, complete) or `stages/hub/index.ts` (big). Touch only your own folder and, for shared props, your own `gfx/props-<name>.ts`.
 
-## Start, look, test
+## Local checks
+
+Run the dev server from Windows PowerShell.
+
+```powershell
+$env:GAME_PORT = '5181'
+npx.cmd vite -c src\game\vite.dev.config.ts --host 127.0.0.1
 ```
-GAME_PORT=5181 npx vite -c src/game/vite.dev.config.ts        # your own port: 5181, 5183, 5187 ... (5175 and 5185 are taken)
-http://127.0.0.1:5181/play/?dream=socks&beat=snake            # opens one dream, at one beat. Also &bot &speed=3 &stats &calm &igpu &dpr=1 &title
-npx tsc -p src/game/tsconfig.json                             # must print nothing
-node src/game/tools/try.mjs --port 5181 --dream socks --bot --speed 2 --at 2,8,15,end --cols 2 --out C:/your/folder/sheet.png
+
+Use [the matching scene](http://127.0.0.1:5181/play/?dream=socks&beat=snake) for a specific beat. To check the game in a second Windows PowerShell window, use the commands below.
+
+```powershell
+npm.cmd run check
+node .\src\game\tools\try.mjs --port 5181 --dream socks --bot --speed 2 --at 2,8,15,end --cols 2 --out .\shots\sheet.png
 ```
-`try.mjs` plays in a hidden Edge, prints every beat with its time and every error, and puts all pictures on one sheet. More: `--beat <id>`, `--size 390x844` (phone), `--do "js"` (runs in the page, `game` is the game: `game.bed.put(0,-9,Math.PI,game.kit.world)`, `game.ui.pick(1)`, `game.story.flag('x')`), `--igpu` (Intel chip, frame time). Take few pictures, big steps.
+
+On Windows the helper uses Brave with an isolated Playwright test profile and the shared options in `scripts/browser-options.mjs`. The flags `--beat <id>`, `--size 390x844`, `--stats` and `--igpu` select a starting point, dimensions, performance display and preferred graphics device.
+
 **Done means:** `--bot` reaches the result card without errors, it also works by hand and at 390x844, under 300k triangles and 120 calls in `&stats`.
 
 ## A complete small stage

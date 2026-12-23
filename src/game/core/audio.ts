@@ -6,27 +6,92 @@ import { SAVE, keep } from './save';
 
 export type Tune = 'calm' | 'odd' | 'grand';
 const URLS: Record<Tune, string> = { calm, odd, grand };
-export type Sound = 'step' | 'pop' | 'bump' | 'bell' | 'paper' | 'cup' | 'creak' | 'yes' | 'no' | 'win' | 'open' | 'hop' | 'whoosh' | 'thud';
+// The original files have quiet lead-ins and tails. Leave a little air on each side.
+const CUES = {
+  calm: { name: 'Asleep', start: 1.36, beat: 1.46, end: 50.58 },
+  odd: { name: 'Memory', start: .40, beat: .50, end: 40.91 },
+  grand: { name: 'Ego', start: .82, beat: .92, end: 35.24 },
+};
+export type Sound = 'step' | 'pop' | 'bump' | 'bell' | 'paper' | 'cup' | 'creak' | 'yes' | 'no' | 'win' | 'open' | 'hop' | 'whoosh' | 'thud' | 'quack';
 
 class Audio_ {
   private ac: AudioContext | null = null; private out!: GainNode; private tracks: Partial<Record<Tune, HTMLAudioElement>> = {}; private tune: Tune = 'calm'; private noise!: AudioBuffer; private hold = false; private quiet = 1;
+  private active = false;
+  private fade: Record<Tune, number> = { calm: 0, odd: 0, grand: 0 };
+  private master = 0;
+  get audible() { const a=this.tracks[this.tune]; return !!a && !a.paused && a.volume>.002; }
+  get trackName() { return CUES[this.tune].name; }
+  get effectsAvailable() { return typeof AudioContext !== 'undefined'; }
+  get musicTime() { return Math.max(0, (this.tracks[this.tune]?.currentTime ?? 0) - CUES[this.tune].beat); }
   get music() { return SAVE.music; }
   get sound() { return SAVE.sound; }
-  set(what: 'music' | 'sound', on: boolean) { SAVE[what] = on; keep(); if (on) this.wake(); if (what === 'music') this.play(this.tune); }
+  private level = 1;
+  /** Music only. A quiet scene still has its own sound effects. */
+  volume(level: number) {
+    const resume = !this.level && level > 0;
+    this.level = Math.max(0, Math.min(1, level));
+    if (resume && this.active) this.play(this.tune);
+  }
+  private mixEffects() {
+    if (this.ac) this.out.gain.setTargetAtTime(SAVE.sound && !document.hidden ? SAVE.effectsGain : 0, this.ac.currentTime, .015);
+  }
+  setGain(key: 'musicGain' | 'effectsGain', value: number) {
+    if (!Number.isFinite(value)) return;
+    SAVE[key] = Math.min(1, Math.max(0, value));
+    keep();
+    this.mixEffects();
+    if (key === 'musicGain' && value > 0 && this.active) this.play(this.tune);
+  }
+  set(what: 'music' | 'sound', on: boolean) {
+    SAVE[what] = on;
+    keep();
+    if (on) this.wake();
+    this.mixEffects();
+  }
   /** may only be called from a click or a key */
   wake() {
     if (!SAVE.music && !SAVE.sound) return;
-    if (!this.ac) { const a = (this.ac = new AudioContext()); this.out = a.createGain(); this.out.gain.value = 0.8; this.out.connect(a.destination); this.noise = a.createBuffer(1, a.sampleRate, a.sampleRate); const d = this.noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
-    void this.ac.resume(); this.play(this.tune);
+    this.active = true;
+    if (this.effectsAvailable && !this.ac) { const a = (this.ac = new AudioContext()); this.out = a.createGain(); this.out.gain.value = SAVE.sound ? SAVE.effectsGain : 0; this.out.connect(a.destination); this.noise = a.createBuffer(1, a.sampleRate, a.sampleRate); const d = this.noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
+    void this.ac?.resume().catch(() => {}); this.play(this.tune);
   }
   play(t: Tune) {
-    this.tune = t; if (!SAVE.music) return; let a = this.tracks[t]; if (!a) { a = this.tracks[t] = new Audio(URLS[t]); a.loop = true; a.volume = 0; a.preload = 'auto'; } if (!this.hold && a.paused) a.play().catch(() => {});
+    this.tune = t;
+    if (!SAVE.music || !this.level || !this.active) return;
+    let a = this.tracks[t];
+    if (!a) {
+      a = this.tracks[t] = new Audio(URLS[t]);
+      a.loop = true;
+      a.volume = 0;
+      a.preload = 'auto';
+      a.currentTime = CUES[t].start;
+    }
+    if (!this.hold && !document.hidden && a.paused) a.play().catch(() => {});
   }
   /** softer while somebody speaks */
   duck(on: boolean) { this.quiet = on ? 0.55 : 1; }
-  pause(on: boolean) { this.hold = on; if (on) for (const a of Object.values(this.tracks)) a?.pause(); else if (SAVE.music && this.ac) this.play(this.tune); }
+  pause(on: boolean) { this.hold = on; this.visibility(); }
+  visibility() {
+    this.mixEffects();
+    if (this.hold || document.hidden) {
+      this.master = 0;
+      for (const track of Object.values(this.tracks)) { track.volume = 0; track.pause(); }
+    } else this.play(this.tune);
+  }
   update(dt: number) {
-    for (const [k, a] of Object.entries(this.tracks) as [Tune, HTMLAudioElement][]) { const g = SAVE.music && k === this.tune ? 0.6 * this.quiet : 0, d = g - a.volume; a.volume = Math.max(0, Math.min(1, a.volume + Math.sign(d) * Math.min(Math.abs(d), dt * 0.5))); if (!a.paused && a.volume < 0.004 && g === 0) a.pause(); }
+    if (this.hold || document.hidden) return;
+    const step = Math.max(0, Math.min(.1, dt));
+    const target = SAVE.music ? this.quiet * this.level * SAVE.musicGain : 0;
+    this.master += (target - this.master) * (1 - Math.exp(-step / (target < this.master ? .075 : .26)));
+    for (const [k, a] of Object.entries(this.tracks) as [Tune, HTMLAudioElement][]) {
+      const cue = CUES[k];
+      const incoming = k === this.tune && SAVE.music;
+      const f = this.fade[k] = Math.min(1, Math.max(0, this.fade[k] + (incoming ? step : -step) / .9));
+      a.volume = this.master * Math.sin(f * Math.PI / 2);
+      if (a.paused) continue;
+      if (!f || (!target && a.volume < .001)) { a.pause(); continue; }
+      if (!a.seeking && a.currentTime >= cue.end) a.currentTime = cue.start;
+    }
   }
   private tone(f: number, to: number, d: number, g: number, type: OscillatorType = 'triangle', at = 0, cut = 1800) {
     const a = this.ac; if (!a || !SAVE.sound || a.state !== 'running') return; const t = a.currentTime + at, o = a.createOscillator(), v = a.createGain(), l = a.createBiquadFilter(); l.type = 'lowpass'; l.frequency.value = cut; o.type = type; o.frequency.setValueAtTime(f, t); o.frequency.exponentialRampToValueAtTime(Math.max(20, to), t + d);
@@ -38,7 +103,12 @@ class Audio_ {
   }
   fx(s: Sound, k = 1) {
     if (!SAVE.sound) return; const r = 0.94 + Math.random() * 0.12;
-    if (s === 'step') { this.hiss(420 * r, 0.075, 0.13 * k); this.tone(92 * r, 58, 0.08, 0.10 * k, 'sine'); }
+    if (s === 'step') { if (SAVE.wear === 'slippers') return; this.hiss(420 * r, 0.075, 0.13 * k); this.tone(92 * r, 58, 0.08, 0.10 * k, 'sine'); }
+    else if (s === 'quack') {
+      this.tone(335, 510, 0.075, 0.19 * k, 'sawtooth', 0, 1550);
+      this.tone(510, 254, 0.28, 0.23 * k, 'sawtooth', 0.045, 1390);
+      this.hiss(1040, 0.18, 0.12 * k, 0.055, 'bandpass', 3);
+    }
     else if (s === 'pop') this.tone(420 * r, 760, 0.09, 0.16 * k, 'sine'); else if (s === 'hop') this.tone(300 * r, 520, 0.12, 0.09 * k, 'sine');
     else if (s === 'bump') { this.tone(150 * r, 70, 0.14, 0.22 * k, 'sine'); this.hiss(700, 0.05, 0.08 * k); } else if (s === 'thud') { this.tone(90 * r, 42, 0.26, 0.34 * k, 'sine'); this.hiss(260, 0.16, 0.14 * k); }
     else if (s === 'bell') { this.tone(1320, 1310, 0.9, 0.09 * k, 'sine', 0, 6000); this.tone(2640, 2620, 0.5, 0.04 * k, 'sine', 0, 8000); } else if (s === 'paper') { this.hiss(3200, 0.16, 0.07 * k, 0, 'bandpass', 0.7); this.hiss(2400, 0.12, 0.05 * k, 0.09, 'bandpass', 0.7); }

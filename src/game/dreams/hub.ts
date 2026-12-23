@@ -8,7 +8,7 @@ const hub: Dream = {
   mood: 'calm',
   intro: [
     { who: 'narrator', text: 'Every patch is a dream. The coloured threads lead to them.' },
-    { who: 'wael', text: "pick one. they're all the good one.", means: 'Each dream is one real project. The card at the end has the facts and the link.' },
+    { who: 'wael', text: "pick one. they're all the good one.", means: 'The dreams retell my projects. The card at the end explains the work behind each one.' },
   ],
   beats: [
     {
@@ -26,7 +26,7 @@ const hub: Dream = {
     what: [
       'Jump to any project from the list, whenever you like.',
       'No time for a game? "Let the bed drive" shows the main results in one minute.',
-      'The CV has the same facts on one page.',
+      'The CV has the highlights and my contact details.',
     ],
     links: [
       { label: 'CV', url: 'https://waelytz.github.io/resume/' },
@@ -39,13 +39,13 @@ export default hub;
 /** small things on the quilt: four projects without a dream of their own, and what reacts when you touch it */
 export const asides: Record<string, Line[]> = {
   // a weathercock with a scoreboard
-  'spot:vec': [{ who: 'wael', text: "it tells everyone what to fix next. i'm generous. asleep, but generous.", means: 'VEC Leaderboard Insights: a live dashboard that shows teams in a NeurIPS 2026 challenge which score to improve next.' }],
+  'spot:vec': [{ who: 'wael', text: "it tells everyone what to fix next. i'm generous. asleep, but generous.", means: 'Wael built a rank calculator for the NeurIPS Virtual Embryo Challenge. It reproduced all 800 published scores across four final leaderboards.' }],
   // a parrot at a very small school desk
-  'spot:qlora': [{ who: 'wael', text: 'i sent a model back to school. one desk, one lamp.', means: "LLM-FineTune: Qwen2.5-3B tuned on chat data with one GPU, with AbderrahmaneTB. Wael's part: the data and the training script." }],
+  'spot:qlora': [{ who: 'wael', text: 'i sent a model back to school. one desk, one lamp.', means: "LLM-FineTune: Qwen2.5-3B tuned on chat data on two Kaggle GPUs, with AbderrahmaneTB. Wael's part: the data and the training script." }],
   // three wooden toys: a straight line, an S and a tree
   'spot:mlscratch': [{ who: 'wael', text: 'made these by hand... before i knew the shop sells them.', means: 'ML algorithms from scratch: regression, decision trees and random forests in plain NumPy.' }],
   // a toy harbour in a puddle
-  'spot:apcs': [{ who: 'wael', text: "these boxes have appointments. i don't even have appointments.", means: "APCS: a booking site for container terminals, built by a MicroHack team. Wael's part: front-end security and live notifications." }],
+  'spot:apcs': [{ who: 'wael', text: "these boxes have appointments. i don't even have appointments.", means: "Our MicroHack team built a booking site for container terminals. I added live notifications and a dynamic sidebar for carriers." }],
   // two medals on a thread
   'spot:medals': [{ who: 'wael', text: 'one gold, one bronze. silver clashes with my pyjamas.', means: 'Zindi: gold in Financial Stress (9th of 208, beginner track), bronze in Climate Risk and Health (115th of 917).' }],
   // alarm clocks sleep in the grass
@@ -60,7 +60,7 @@ export const asides: Record<string, Line[]> = {
   'back:1': [{ who: 'wael', text: "one down. i could stop now. i won't." }],
   'back:3': [{ who: 'narrator', text: 'The sky is a little lighter. The door is back, if you want it.' }],
   'back:6': [{ who: 'narrator', text: 'Six dreams, and the pig has not said a word about any of them.' }],
-  'back:11': [{ who: 'wael', text: "that's all of them. so far.", means: 'Studying until 2028, and adding projects along the way.' }],
+  'back:11': [{ who: 'wael', text: "all eleven... who hung the stars on my bed?", means: 'You collected every keepsake. The gold stars are yours.' }],
   'lantern:returned': [{ who: 'narrator', text: 'The letterbox has posted your lantern back. The glass is polished.' }],
   // said now and then on long walks, never twice in a row
   'mumble:0': [{ who: 'wael', text: 'it works on my pillow.' }],
@@ -79,17 +79,18 @@ export const hints: Record<string, string[]> = {
 };
 
 /** the order of the list, best results first; every entry is open from the start */
-export const order = ['monster', 'exam', 'socks', 'slide', 'traffic', 'crossing', 'road', 'sea', 'robots', 'sun', 'hill', 'morning'];
+import { NIGHT } from '../../content/night';
+export const order = [...NIGHT,'morning'];
 
 /** "Let the bed drive": the bed walks by itself, one line per stop, about a minute in total. Any key or touch stops it. */
 export const tour: { dream: string; seconds: number; line: Line }[] = [
   { dream: 'monster', seconds: 9, line: { who: 'wael', text: 'we talked a guard into breaking its own rules. politely.', means: '1st of 11 teams at HAICK 2026, an AI datathon with five challenges, with team BlackWater.' } },
-  { dream: 'exam', seconds: 8, line: { who: 'wael', text: 'seven exams in four days. second place. by this much.', means: '2nd of 22 teams at EXAI 2026, 0.21 points behind first, with team BlackWater.' } },
-  { dream: 'socks', seconds: 9, line: { who: 'wael', text: "the right sock for every foot. and i'll tell you why.", means: 'Internship at Ooredoo Algérie: a course recommender for 1,059 positions that gives a reason for every pick.' } },
+  { dream: 'exam', seconds: 8, line: { who: 'wael', text: 'seven exams. two perfect scores. is there extra credit?', means: '2nd of 22 teams at EXAI 2026. BlackWater won Tarqim and Hamma Trees with 100 points each.' } },
+  { dream: 'socks', seconds: 9, line: { who: 'wael', text: "the right sock for every foot. and i'll tell you why.", means: 'At Ooredoo Algérie I built a course recommender for 1,059 roles. It explains every pick.' } },
   { dream: 'slide', seconds: 9, line: { who: 'wael', text: 'i taught something to talk. it started with zzt.', means: 'A language model with 97.7 million parameters, built from scratch with AbderrahmaneTB.' } },
   { dream: 'traffic', seconds: 8, line: { who: 'wael', text: 'i know where the jam will be. no peeking.', means: '51st of 801 teams in the 2026 IEEE Big Data Cup on Kaggle, working alone.' } },
   { dream: 'sea', seconds: 8, line: { who: 'wael', text: '22nd of 689. with my eyes closed.', means: '22nd of 689 teams in a Kaggle challenge on muscle ultrasound images, with team BlackWater.' } },
-  { dream: 'morning', seconds: 9, line: { who: 'wael', text: "if anyone asks... i'm working.", means: 'Open to internships and remote freelance work. CV, email and links are on this card.' } },
+  { dream: 'morning', seconds: 9, line: { who: 'wael', text: "if anyone asks... i'm working.", means: 'I’m looking for an AI/ML job. I also welcome internships and remote freelance work. I’d love to hear what you’re building.' } },
 ];
 
 /** everybody who speaks: name on the bubble, how they talk, and the sound of their voice */

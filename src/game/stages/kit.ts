@@ -14,6 +14,8 @@ import type { Choice, Line } from '../types';
 export interface Scene {
   /** where the bed starts: x, z, direction (0 looks towards +z, Math.PI towards -z) */
   start: [number, number, number];
+  /** Optional scene before the opening narration. */
+  bedtime?(): { play(): Promise<void>; finish(): void };
   /** every frame, dt in seconds */
   update?(dt: number, t: number): void;
   /** something that has to happen before the lines of a beat: the story waits for it */
@@ -28,6 +30,9 @@ export interface Scene {
   pose?(who: string, pose: string): void;
   /** the one game button: what it says and does right now, or null */
   action?(): { label: string; /** a small second line */ sub?: string; act: () => void } | null;
+  /** Return true when the scene used the tap, so the bed doesn't walk there too. */
+  tap?(x: number, y: number): boolean;
+  groundTap?(x: number, z: number): boolean;
   /** plays this beat by itself with the real controls: for the test robot. Not needed for talk, choice and reach */
   bot?(beat: string): void | Promise<void>;
   dispose?(): void;
@@ -220,7 +225,7 @@ export class Kit {
     let need = 1.1, i = 0, run = 0, p = { x: b.x, z: b.z }; for (const f of this.line) { need += f.gap; while (i < T0.length && run < need) { run += Math.hypot(T0[i].x - p.x, T0[i].z - p.z); p = T0[i++]; } if (run < need - 0.3) break; const a = f.a, dx = p.x - a.x, dz = p.z - a.z, d = Math.hypot(dx, dz); if (d > 0.12) { const v = Math.min(9, 1 + d * 4.5) * dt, k = Math.min(1, v / d); a.x += dx * k; a.z += dz * k; a.stride(v); a.yaw += wrap(Math.atan2(dx, dz) - a.yaw) * ease(9, dt); } else a.rest(); }
   }
   clear() {
-    for (const g of this.riding) g.removeFromParent();
+    for (const g of this.riding) this.root.add(g);
     for (const L of this.lamps) this.gfx.lamps.splice(this.gfx.lamps.indexOf(L), 1); for (const s of this.shades) this.gfx.shades.splice(this.gfx.shades.indexOf(s), 1);
     this.jobs.clear(); this.root.traverse((o) => { if (o instanceof T.Mesh) this.geos.add(o.geometry); }); for (const g of this.geos) g.dispose(); this.world.dispose(); this.sheet?.dispose(); this.root.removeFromParent();
   }

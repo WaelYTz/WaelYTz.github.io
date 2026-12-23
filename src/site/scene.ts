@@ -15,6 +15,7 @@ export const SCENE = {
     'zz': [74.5, 48, 6],
     'walk': [43.958, 61.576, 18.464],
   },
+  // scripts/portrait.mjs exports all facial layers on one transparent registration grid.
   tall: {
     'sky': [0, 0, 100],
     'land': [0.0, 50.81, 100.0],
@@ -31,13 +32,8 @@ export const SCENE = {
     'walk': [10.614, 59.512, 47.586],
   },
   wael: {
-    'ratio': 0.6955,
-    'body': [22.135, 45.504, 53.771, 54.36],
-    'face': [0.196, 0.136, 99.608, 52.657],
-    'eyes': [30.754, 34.877, 36.925, 7.97],
-    'iris': [4.509, -17.094, 90.186],
-    'half': [28.208, 32.561, 41.724],
-    'shut': [28.599, 32.561, 41.332],
+    ratio: 704 / 1100, body: [0,0,100], face: [0,0,100],
+    iris: [0,0,100], half: [0,0,100], shut: [0,0,100],
   },
   size: {
     'sky-2560': [2200, 1100],
@@ -65,12 +61,11 @@ export const SCENE = {
     'walk-tall': [1000, 1000],
     'bed': [900, 760],
     'tfb': [2600, 575],
-    'wael-body': [449, 653],
-    'wael-face': [831, 632],
-    'wael-eyes': [308, 96],
-    'wael-iris': [278, 113],
-    'wael-half': [348, 123],
-    'wael-shut': [345, 138],
-    'wael': [820, 1179],
+    'wael-body': [704, 1100],
+    'wael-face': [704, 1100],
+    'wael-iris': [704, 1100],
+    'wael-half': [704, 1100],
+    'wael-shut': [704, 1100],
+    'wael': [704, 1100],
   },
 } as const;

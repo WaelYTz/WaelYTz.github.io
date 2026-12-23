@@ -149,7 +149,22 @@ else if(P==8)c=mix(c,vec3(1.),step(.5,fract(vUv.y*14.)));
 else if(P==11){if(texture(uTxt,vUv).a<.5)discard;em=1.;}
 #endif
 else if(P==10){c=mix(c,vec3(.185,.145,.255),step(.5,fract(vUv.y*5.5+.2)));}
-else if(P==15){float o=sin(vUv.x*6.2832),q=fract(vI.x*91.7);c=mix(c,vec3(.47,.355,.56),step(abs(vUv.y-.30-.16*q),(.012+.040*o)*(.6+.6*q))*step(.55,o));}
+else if(P==15){float o=sin(vUv.x*6.2832),q=fract(vI.x*91.7);c=mix(c,vec3(.30,.235,.43),smoothstep(.04,.004,abs(vUv.y-.36-.095*q+.022*o)) * smoothstep(.5,.92,o));}
+else if(P==20){
+ // Brown iris, a rolled upper shadow and two reflections on the cornea.
+ float angle=6.283185*vUv.x,r=vUv.y;
+ vec2 p=vec2(cos(angle),sin(angle))*r;
+ float glint=1.-smoothstep(.173,.221,length(p-vec2(-.32,.40)));
+ float small=1.-smoothstep(.067,.11,length(p-vec2(.46,-.34)));
+ float grain=.06*sin(29.*angle+2.*sin(13.*angle)+r*6.)+.03*cos(60.*angle);
+ float light=clamp(.39-.67*p.y+grain,0.,1.);
+ vec3 iris=mix(vec3(.155,.079,.09),vec3(.82,.45,.177),light);
+ iris=mix(iris,vec3(.20,.084,.084),smoothstep(.74,.945,r));
+ c=mix(vec3(.097,.054,.084),iris,smoothstep(.456,.575,length(p-vec2(0.,.07))));
+ c+=vec3(.095,.096,.148)*(1.-smoothstep(.08,.48,abs(p.y-.49)))*(1.-smoothstep(.78,.97,r));
+ c=mix(c,vec3(1.,.987,.966),glint+.87*small);em=1.;
+}
+else if(P==19){float stripes=fract(vUv.x*16.);c=mix(c,vec3(.98,.955,1.),1.-smoothstep(.08,.12,abs(stripes-.5)));}
 else if(P==16){vec2 g=floor(vUv*6.);c=mix(c,c*.78,mod(g.x+g.y,2.));}
 else if(P==17){vec2 g=vUv*vec2(10.,8.);g.x+=.5*mod(floor(g.y),2.);c=mix(c,vec3(1.,.97,.93),step(length(fract(g)-.5),.21));}
 else if(P==18){float y=fract(vUv.y*9.);c=mix(c,c*vec3(.72,.72,.95),step(.86,y)*step(.08,vUv.x)*step(vUv.x,.92)*step(.1,vUv.y)*step(vUv.y,.95));}

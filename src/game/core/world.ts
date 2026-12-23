@@ -40,6 +40,63 @@ export interface GroundPlan {
   seed?: number;
 }
 
+// Each spot only affects a small rectangle. Drawing those rectangles keeps
+// the map identical without testing every pixel against every feature.
+function floorPixels(p: GroundPlan, points: T.Vector3[], W: number, size: number, cx: number, cz: number) {
+  const data = new Uint8Array(W * W * 4), xs = new Float64Array(W), zs = new Float64Array(W);
+  for (let i = 0; i < W; i++) {
+    const offset = ((i + 0.5) / W - 0.5) * size;
+    xs[i] = offset + cx;
+    zs[i] = offset + cz;
+  }
+  for (let i = 3; i < data.length; i += 4) data[i] = 255;
+  const lo = (v: number) => Math.max(0, Math.floor((v / size + 0.5) * W));
+  const hi = (v: number) => Math.min(W, Math.ceil((v / size + 0.5) * W));
+  const r = rng(p.seed ?? 3);
+  for (let n = 0; n < 34; n++) {
+    const x = (r() - 0.5) * size + cx, z = (r() - 0.5) * size + cz;
+    const radius = (4 + r() * 9) * size / 128, channel = r() < 0.5 ? 1 : 2;
+    const left = lo(x - cx - radius), right = hi(x - cx + radius), bottom = hi(z - cz + radius);
+    for (let j = lo(z - cz - radius); j < bottom; j++) {
+      const dz = z - zs[j];
+      for (let i = left; i < right; i++) {
+        const k = (j * W + i) * 4 + channel;
+        const value = 255 * (1 - Math.hypot(x - xs[i], dz) / radius);
+        if (value > data[k]) data[k] = value;
+      }
+    }
+  }
+  for (const shadow of p.darks ?? []) {
+    const { x, z, r: rx, rz = rx, a = 0 } = shadow;
+    const ca = Math.cos(a), sa = Math.sin(a), radius = 2 * Math.max(rx, rz);
+    const left = lo(x - cx - radius), right = hi(x - cx + radius), bottom = hi(z - cz + radius);
+    for (let j = lo(z - cz - radius); j < bottom; j++) {
+      const dz = zs[j] - z;
+      for (let i = left; i < right; i++) {
+        const dx = xs[i] - x, k = (j * W + i) * 4 + 3;
+        const value = 255 * Math.hypot((dx * ca + dz * sa) / rx, (-dx * sa + dz * ca) / rz) / 2;
+        if (value < data[k]) data[k] = value;
+      }
+    }
+  }
+  // The path fades to zero three world units past its nominal width.
+  const width = p.width ?? 1.55, range = width + 3;
+  for (const { x, z } of points) {
+    const left = lo(x - cx - range), right = hi(x - cx + range), bottom = hi(z - cz + range);
+    for (let j = lo(z - cz - range); j < bottom; j++) {
+      const row = (z - zs[j]) ** 2;
+      for (let i = left; i < right; i++) {
+        const k = (j * W + i) * 4;
+        if (data[k] === 255) continue;
+        const distance = Math.sqrt((x - xs[i]) ** 2 + row);
+        const value = 255 * clamp(0.5 + (width - distance) / 6);
+        if (value > data[k]) data[k] = value;
+      }
+    }
+  }
+  return data;
+}
+
 export class World {
   readonly solids: Solid[] = [];
   readonly bodies: Body[] = [];
@@ -54,18 +111,10 @@ export class World {
   private look: [number, number];
 
   constructor(p: GroundPlan) {
-    const S = p.size ?? 128, cx = p.cx ?? 0, cz = p.cz ?? 0, H = (this.H = p.H ?? (() => 0)), W = 512, r = rng(p.seed ?? 3), width = p.width ?? 1.55;
+    const S = p.size ?? 128, cx = p.cx ?? 0, cz = p.cz ?? 0, H = (this.H = p.H ?? (() => 0)), W = 512;
     this.edge = p.edge ?? { x: cx, z: cz, r: S * 0.4, w: p.w, d: p.d };
     this.pts = (p.paths ?? []).flatMap((P) => curve(P).getSpacedPoints(Math.max(30, Math.round(P.length * 12))));
-    const D = new Uint8Array(W * W * 4), bl: [number, number, number, boolean][] = [];
-    for (let i = 0; i < 34; i++) bl.push([(r() - 0.5) * S + cx, (r() - 0.5) * S + cz, (4 + r() * 9) * S / 128, r() < 0.5]);
-    for (let j = 0; j < W; j++) for (let i = 0; i < W; i++) {
-      const x = ((i + 0.5) / W - 0.5) * S + cx, z = ((j + 0.5) / W - 0.5) * S + cz; let g = 0, b = 0, a = 1;
-      for (const [q, c, w, k] of bl) { const d = Math.max(0, 1 - Math.hypot(q - x, c - z) / w); if (k) g = Math.max(g, d); else b = Math.max(b, d); }
-      for (const s of p.darks ?? []) { const dx = x - s.x, dz = z - s.z, ca = Math.cos(s.a ?? 0), sa = Math.sin(s.a ?? 0), d = Math.hypot((dx * ca + dz * sa) / s.r, (-dx * sa + dz * ca) / (s.rz ?? s.r)) / 2; if (d < a) a = d; }
-      const o = (j * W + i) * 4, m = this.pts.length ? this.toPath(x, z) : 99;
-      D[o] = 255 * clamp(0.5 + (width - m) / 6); D[o + 1] = 255 * g; D[o + 2] = 255 * b; D[o + 3] = 255 * a;
-    }
+    const D = floorPixels(p, this.pts, W, S, cx, cz);
     this.map = new T.DataTexture(D, W, W, T.RGBAFormat); this.map.magFilter = this.map.minFilter = T.LinearFilter; this.map.needsUpdate = true;
     this.rect = [cx, cz, 1 / S]; this.look = [{ grass: 0, planks: 1, quilt: 2, tiles: 3 }[p.floor ?? 'grass'], p.unit ?? 3.2];
     const G = p.w ?? S * 1.17, GD = p.d ?? S * 1.17, N = p.H ? Math.min(180, Math.round(G / 0.88)) : 8, e = 0.2, g = new Geo(); g.set('#8f7bf0', 2, 6);

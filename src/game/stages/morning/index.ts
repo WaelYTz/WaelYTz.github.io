@@ -3,6 +3,7 @@ import { Geo, PAT, V } from '../../gfx/geo';
 import * as W from '../../gfx/things';
 import * as P from '../../gfx/props-town';
 import { scatter } from '../../core/world';
+import { ORDER } from '../../dreams';
 import { SAVE } from '../../core/save';
 import { stage } from '../kit';
 
@@ -26,7 +27,7 @@ export default stage({
     return {
       start: [0, 0.6, Math.PI],
       beat(id) { beat = id; if (id === 'innocent') { b.who = 'awake'; b.bump(1.6); k.fx('creak'); k.shot(face); } if (id === 'ask') { b.who = 'awake'; b.pose = 'lie'; k.shot({ ...face, at: V(0, 1.35, 0.2), dist: 6.6 }); } },
-      async before(id) { const n = SAVE.done.length; if (id === 'ask' && n >= 3) await k.story.tell(n >= 7 ? 'souvenirs:many' : 'souvenirs:few'); },
+      async before(id) { const n = ORDER.filter(id => id !== 'morning' && SAVE.done.includes(id)).length; if (id === 'ask' && n >= 3) await k.story.tell(n >= 7 ? 'souvenirs:many' : 'souvenirs:few'); },
       line(_, i, id) { if (id !== 'end') return; if (i === 0) { b.who = 'asleep'; b.bump(1); k.shot({ at: V(-1.5, 1.2, -0.4), yaw: 0.35, pitch: 0.24, dist: 13, speed: 1.2 }); } if (i === 1 && !went) { went = true; b.walk = 1.5; void k.stand().then(() => k.walk(-17, 0.6, 0.6)); } },
       update(dt) { t0 -= dt; if (t0 < 0) { t0 = 1.6 + k.rnd() * 3; if (k.rnd() < 0.5) bird.leap(1.6); bird.face(k.rnd() < 0.6 ? b.x : 9, k.rnd() < 0.6 ? b.z : 3); } },
       action: () => (beat === 'innocent' && b.pose !== 'lie' ? { label: 'Look innocent', act: () => void k.lie() } : null),

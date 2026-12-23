@@ -14,14 +14,14 @@ const sea: Dream = {
     {
       id: 'knock',
       goal: 'Knock on the water.',
-      how: 'Press the button. The echo draws whatever it touches.',
+      how: 'Knock three times to see what the echoes find.',
       lines: [],
       win: 'count:knocks=3',
     },
     {
       id: 'island',
       goal: 'Somebody out there is humming.',
-      how: 'Drift towards the hum and keep knocking.',
+      how: 'Follow the gold arrow. Knock to light the water.',
       lines: [{ who: 'narrator', text: 'Far away there is one low note. It sounds cold.' }],
       win: 'reach:island',
     },
@@ -32,7 +32,7 @@ const sea: Dream = {
       lines: [
         { who: 'narrator', text: 'A small round island. You lean on it for a moment.' },
         { who: 'big', text: 'my. blanket. is. too. small.' },
-        { who: 'wael', text: 'then we measure. hold still. whatever you are.', means: 'The task: measure muscles in ultrasound images, which are pictures made of echoes.' },
+        { who: 'wael', text: 'then we measure. hold still. whatever you are.', means: 'I worked with my team to measure muscles in ultrasound images, which are pictures made of echoes.' },
       ],
       win: 'talk',
     },
@@ -60,25 +60,27 @@ const sea: Dream = {
     result: '22nd of 689 teams in the UMUD Challenge on Kaggle',
     part: 'With team BlackWater.',
     what: [
-      'The task: read muscle ultrasound images and measure three things.',
-      'How long the bundles of muscle fibres are, at what angle they lean, and how thick the muscle is.',
-      'The pictures are made of echoes, like everything in this dream.',
-      'The code is not public.',
+      'Our team measured three features of muscle architecture in ultrasound images.',
+      'Two buoys mark the length and angle of a bundle of muscle fibres. The third marks the thickness of the muscle.',
+      'The knocks mimic the way ultrasound uses echoes to form a picture.',
     ],
-    links: [{ label: 'Competition', url: 'https://www.kaggle.com/competitions/umud-challenge-muscle-architecture-in-ultrasound-data' }],
+    links: [
+      { label: 'Leaderboard', url: 'https://www.kaggle.com/competitions/umud-challenge-muscle-architecture-in-ultrasound-data/leaderboard' },
+      { label: 'Competition', url: 'https://www.kaggle.com/competitions/umud-challenge-muscle-architecture-in-ultrasound-data' },
+    ],
   },
 };
 export default sea;
 
 export const asides: Record<string, Line[]> = {
-  'knock:1': [{ who: 'narrator', text: 'A ring of light runs out over the water and draws a teacup. Then it is dark again.' }],
+  'knock:1': [{ who: 'narrator', text: 'The echo draws a teacup.' }],
   'knock:2': [{ who: 'narrator', text: 'Three rocks. One of them is a boot.' }],
-  'measured:length': [{ who: 'wael', text: 'long. very long. write that down.', means: 'First number: how long the bundles of muscle fibres are.' }],
-  'measured:thickness': [{ who: 'wael', text: "thick. don't tell it i said that.", means: 'Second number: how thick the muscle is.' }],
-  'measured:lean': [{ who: 'wael', text: 'and it leans. a little to the left. like me.', means: 'Third number: the angle at which the bundles lean.' }],
+  'measured:length': [{ who: 'wael', text: 'long. very long. write that down.', means: 'One measurement was the length of a bundle of muscle fibres.' }],
+  'measured:thickness': [{ who: 'wael', text: "thick. don't tell it i said that.", means: 'Another measurement was the thickness of the muscle.' }],
+  'measured:lean': [{ who: 'wael', text: 'and it leans. a little to the left. like me.', means: 'We measured the angle at which the bundles lean.' }],
 };
 export const hints: Record<string, string[]> = {
   knock: ['The water is waiting for a knock.', 'Press the button three times.'],
-  island: ['The hum gets louder when you face it.', 'Knock and steer towards the round shape.'],
+  island: ['The hum gets louder as you get closer.', 'Knock and steer towards the round shape.'],
   measure: ['The buoys blink slowly, one after the other.', 'Go to a glowing buoy and press the button.'],
 };

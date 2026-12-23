@@ -31,7 +31,7 @@ export function frame(o: { frame?: string; sheet?: string; crown?: boolean } = {
   g.set('#ff8fb0', 17).push().mv(-1.3, 1.12, 0).ball(0.035, 0.13, 0.13, 14).pop(); g.set('#ff8fb0', 17).push().mv(-1.46, 1.12, 0).ball(0.035, 0.13, 0.13, 14).pop();
   g.set(fr, 18, 4).push().mv(1.38, 0.42, 0).box(0.11, 0.46, 1.44, 0.05).pop();
   g.set('#ffffff', 19).push().mv(-0.98, 0.66, 0.02).rot(0, 0.05, 0.16).box(0.62, 0.24, 1.16, 0.115, 4, 0.05).pop();
-  if (o.crown !== false) { g.push().mv(-1.38, 1.44, 0.8).rot(0.1, 0.4, -0.3); crown(g, 1.32); g.pop(); }
+  if (o.crown !== false) { g.push().mv(-1.38, 1.44, -0.8).rot(0.1, 0.4, -0.3); crown(g, 1.32); g.pop(); }
   return g;
 }
 export const blanket = (col = '#ef3f60', pat = 3) => { const g = new Geo(); return g.set(col, 20, pat).grid(34, 34, (u, v) => blanketPt(u, v), true); };

@@ -22,7 +22,7 @@ const wall = (d: number, u: number) => 1.15 * ss(2.5, 5, Math.abs(u)) * ss(-2, 6
 const END = { x: bend(LEN), y: fall(LEN + 2), z: Z0 - LEN - 9 };
 const COL = ['#ff9dc6', '#8fe6da', '#ffd45e', '#b9a2ff', '#ffb98a', '#9fd8ff'], NOTES = ['D4', 'E4', 'F#4', 'A4', 'B4', 'D5', 'E5', 'F#5', 'A5', 'B5'], SEAT: P3 = [0.32, 0.7, -0.98], EYE = Math.PI - 0.55;
 type Phase = 'walk' | 'ride' | 'hang' | 'grow' | 'done';
-interface Block { d: number; u: number; part: number; m: T.Mesh; /** 0 waits, 2 flies to the crumb, 3 was missed, 4 eaten */ on: number; t: number; from: T.Vector3 }
+interface Block { d: number; u: number; part: number; revealAt: number; m: T.Mesh; /** 0 waits, 2 flies to the crumb, 3 was missed, 4 eaten */ on: number; t: number; from: T.Vector3 }
 
 export default stage({
   id: 'slide', tune: 'odd',
@@ -53,7 +53,7 @@ export default stage({
     };
     const leg = (g: Geo, d: number, i: number) => { g.push().mv(bend(d), fall(d) - 0.4, Z0 - d); B.pole(g, fall(d) + 17, 0.6, COL[i % 6], 30 + (i % 3) * 3); g.pop(); g.set('#fff0dc', 40, PAT.wood).limb([bend(d) - WIDE, fall(d) - 0.6, Z0 - d], [bend(d) + WIDE, fall(d) - 0.6, Z0 - d], 0.17, 0.17, 7); };
     strip(-2, CUT, 128); const a = new Geo(); sides(a, -2, CUT - 0.3); [13, 30, 48, 68, 88, 108].forEach((d, i) => leg(a, d, i));
-    const N = 13, parts = Array.from({ length: N }, (_, i) => { const p = lerp(CUT, LEN + 2.5, i / N), q = lerp(CUT, LEN + 2.5, (i + 1) / N), g = new Geo(); sides(g, i ? p : CUT + 0.3, q); const post = new Geo(); if (i % 3 === 1) leg(post, p, i + 2); return { m: [strip(p, q, 8), put(g)], post: i % 3 === 1 ? put(post) : null, t: i * 0.14, rung: false }; }); for (const s of parts) { for (const m of s.m) m.visible = false; if (s.post) s.post.visible = false; }
+    const N = 13, dropTime = 0.5, parts = Array.from({ length: N }, (_, i) => { const p = lerp(CUT, LEN + 2.5, i / N), q = lerp(CUT, LEN + 2.5, (i + 1) / N), g = new Geo(); sides(g, i ? p : CUT + 0.3, q); const post = new Geo(); if (i % 3 === 1) leg(post, p, i + 2); return { end: q, m: [strip(p, q, 8), put(g)], post: i % 3 === 1 ? put(post) : null, t: i * 0.14, rung: false }; }); for (const s of parts) { for (const m of s.m) m.visible = false; if (s.post) s.post.visible = false; }
     // loose threads where it ends
     const th = new Geo();
     for (let i = 0; i < 9; i++) { const x = bend(CUT) + (i - 4) * 1.03, y = fall(CUT) + wall(CUT, (i - 4) * 1.03), z = Z0 - CUT - 0.1, l = 0.8 + ((i * 7) % 5) * 0.32; th.set(COL[i % 6], 60 + (i % 5)).tube([[x, y - 0.06, z + 0.6], [x + 0.06, y - 0.12, z - 0.45], [x - 0.12, y - l * 0.5, z - 0.6], [x + 0.16, y - l, z - 0.45], [x - 0.06, y - l * 1.35, z - 0.62]], 0.045, 5, 3); }
@@ -111,7 +111,25 @@ export default stage({
     // ---- wooden letters in lines that can be read on the way
     const shapes = new Map<string, T.BufferGeometry>(), blocks: Block[] = [];
     const shape = (c: string) => { let q = shapes.get(c); if (!q) { const i = shapes.size, g = new Geo(); g.set(COL[i % 6], 122 + (i % 6) * 2, PAT.wood).box(1.28, 1.28, 1.28, 0.2, 2); g.set('#fff6e6', 123 + (i % 6) * 2).push().mv(0, 0, 0.61).box(1, 1, 0.1, 0.05, 1).pop(); k.signs.letters(g, c, 3.9, 0.675); shapes.set(c, (q = g.build())); } return q; };
-    const write = (text: string, d: number, lanes: number[], p: number, gap: number) => text.split(' ').forEach((s, i) => { [...s].forEach((c, j) => { const u = clamp(lanes[i % lanes.length] + (j % 2 ? 0.25 : -0.25), -2.9, 2.9), m = new T.Mesh(shape(c), INK.solid); m.position.set(bend(d) + u, fall(d) + 1.02, Z0 - d); m.rotation.set(-0.18 - steep(d) * 0.9, 0.1 * Math.sin(d * 3), 0.07 * Math.sin(d * 5), 'YXZ'); k.root.add(m); blocks.push({ d, u, part: p, m, on: 0, t: 0, from: V() }); d += 3.1; }); d += gap; });
+    const write = (text: string, d: number, lanes: number[], part: number, gap: number) => {
+      text.split(' ').forEach((word, i) => {
+        [...word].forEach((c, j) => {
+          const u = clamp(lanes[i % lanes.length] + (j % 2 ? 0.25 : -0.25), -2.9, 2.9);
+          const m = new T.Mesh(shape(c), INK.solid);
+          m.position.set(bend(d) + u, fall(d) + 1.02, Z0 - d);
+          m.rotation.set(-0.18 - steep(d) * 0.9, 0.1 * Math.sin(d * 3), 0.07 * Math.sin(d * 5), 'YXZ');
+          // The repair clock stops when the bed starts moving. Reveal each
+          // letter as its own piece of track lands, including the far end.
+          const tile = part === 2 ? parts.find(s => d <= s.end) : undefined;
+          const revealAt = tile ? tile.t + dropTime : 0;
+          m.visible = part === 1;
+          k.root.add(m);
+          blocks.push({ d, u, part, revealAt, m, on: 0, t: 0, from: V() });
+          d += 3.1;
+        });
+        d += gap;
+      });
+    };
     write('THE BED IS A BED IS A BED', 23, [0, -1.9, 1.7, 2.4, 0.2, -2.1, 0.2, 2], 1, 4.9); write('THE BED IS GOING DOWN', CUT + 11, [0, 1.9, -1.7, 1.1, -1.2], 2, 3.8);
     // three of them lie around on the first cloud
     ([['B', -4.6, 3.6], ['E', -6, 1.4], ['D', -3.9, 0.2]] as [string, number, number][]).forEach(([c, x, q], i) => { const g = new T.Group(), m = new T.Mesh(shape(c), INK.solid); m.position.y = 0.64; g.add(m); k.push(c, g, { x, z: q, r: 0.78, m: 0.6, yaw: 0.5 - i * 0.4 }); }); w.onBump = (b, v) => { b.vy = Math.min(4, v); k.fx('bump', 0.5); };
@@ -120,7 +138,7 @@ export default stage({
     const roll = new Geo(); roll.set('#ffe3c2', 90, PAT.wood).limb([0, 0, -1.2], [0, 0, 1.5], 0.045, 0.045, 6); roll.set('#ff5d8f', 91).limb([0, 0, 0.35], [0, 0, 1.3], 0.13, 0.12, 9); roll.set('#fff2b0', 92).limb([0, 0, 0.8], [0, 0, 0.9], 0.15, 0.15, 9); const rolled = roll.mesh(INK.solid); k.carry(rolled, [0.98, 0.6, 0], 0);
     const pin = new Geo(), sheet = new Geo(); pin.set('#ffe3c2', 90, PAT.wood).limb([0, -0.6, 0], [0, 3.5, 0], 0.09, 0.07, 8); pin.set('#ffc93c', 93).push().mv(0, 3.62, 0).ball(0.17, 0.17, 0.17, 10).pop(); sheet.set('#ff5d8f', 91, PAT.sheet).grid(14, 6, (u, v) => [u * 2.7, -v * 1.7 - 0.12 * Math.sin(u * 3), 0.16 * Math.sin(u * 6 + v) * u], true); for (const s of [-1, 1]) sheet.set('#fff3e0', 94, PAT.glow).push().mv(1.35 + s * 0.3, -0.72, 0.13).ball(0.1, 0.16, 0.05, 10).pop(); sheet.line([[1.02, -1.08, 0.13], [1.2, -1.24, 0.15], [1.5, -1.24, 0.17], [1.68, -1.06, 0.17]], 0.05);
     const flag = new T.Group(), cloth = sheet.mesh(INK.solid); cloth.position.set(0.06, 3.4, 0); flag.add(pin.mesh(INK.solid), cloth); flag.position.set(bend(CUT - 1) - WIDE - 0.25, fall(CUT - 1) + 1.2, Z0 - CUT + 1); flag.visible = false; k.root.add(flag);
-    const plant = () => { if (planted) return; planted = true; rolled.visible = false; flag.visible = true; k.fx('whoosh'); void k.drop(flag, 7, 0.42).then(() => { k.puff(flag.position.x, flag.position.z, 7, 1.2, ['#fff2b0', '#ff9dc6', '#8fe6da']); k.fx('bell'); void k.wobble(flag, 0.2, 0.9); void k.tween(0.7, (q) => { sign.rotation.x = -1.7 * q * q; sign.position.y = signY - 14 * q ** 3; }).then(() => { sign.visible = false; }); return k.wait(1.2); }).then(() => { sound.pause(false); k.story.flag('saved'); }); };
+    const plant = () => { if (planted) return; planted = true; rolled.visible = false; flag.visible = true; k.fx('whoosh'); void k.drop(flag, 7, 0.42).then(() => { k.puff(flag.position.x, flag.position.z, 7, 1.2, ['#fff2b0', '#ff9dc6', '#8fe6da']); k.fx('bell'); void k.wobble(flag, 0.2, 0.9); void k.tween(0.7, (q) => { sign.rotation.x = -1.7 * q * q; sign.position.y = signY - 14 * q ** 3; }).then(() => { sign.visible = false; }); return k.wait(1.2); }).then(() => { sound.volume(1); k.story.flag('saved'); }); };
 
     // ---- books that fly along
     const birds = [0, 1, 2, 3, 4, 5].map((i) => { const g = new T.Group(), L = B.wing(-1, COL[(i * 2 + 1) % 6], 86).mesh(INK.solid), R = B.wing(1, COL[(i * 2 + 1) % 6], 88).mesh(INK.solid); g.add(L, R); g.scale.setScalar(0.9 + (i % 3) * 0.16); k.root.add(g); return { g, L, R }; }), home = V(0, TOP, 6);
@@ -154,12 +172,12 @@ export default stage({
       const q = steer(); if (q) lane = null; else if (finger) aimAt(); let aim = lane; if (auto) aim = blocks.find((b) => b.part === part && !b.on && b.d > me.d + 0.4)?.u ?? 0; if (me.d > LEN - 6) aim = 0;
       const uv = me.d > LEN - 6 || !q ? (aim == null ? 0 : clamp((aim - me.u) * 5, -7, 7)) : q * 6.8; me.uv += (uv - me.uv) * ease(9, dt); me.u += me.uv * dt; if (Math.abs(me.u) > 3.1) { me.u = 3.1 * Math.sign(me.u); if (Math.abs(me.uv) > 3) { k.fx('bump', 0.5); inner.hv -= 1.4; k.puff(k.bed.x + Math.sign(me.u) * 1.4, k.bed.z, 3, 0.4); } me.uv = 0; } me.lean += (-me.uv * 0.036 - me.lean) * ease(8, dt);
       const g = fall(me.d); if (k.calm) { me.y = g; me.air = 0; } else { const gv = (g - me.gy) / dt; me.vy -= 26 * dt; me.y += me.vy * dt; if (me.y <= g) { if (me.air > 0.1) { inner.hv -= 3; k.fx('thud', 0.5); k.puff(k.bed.x, k.bed.z, 5, 0.2); } me.y = g; me.vy = gv; } me.air = Math.min(1.2, me.y - g); } me.gy = g; me.rock = 0;
-      for (const b of blocks) if (!b.on && b.part === part) { const s = b.d - me.d; if (s < 1.8 && s > -1.3 && Math.abs(b.u - me.u) < 1.65) take(b); else if (s < -1.7) { b.on = 3; k.story.aside('letter:missed'); } }
+      for (const b of blocks) if (!b.on && b.part === part) { const s = b.d - me.d; if (b.m.visible && s < 1.8 && s > -1.3 && Math.abs(b.u - me.u) < 1.65) take(b); else if (s < -1.7) { b.on = 3; k.story.aside('letter:missed'); } }
       if (left < 0.3) { me.v = me.uv = me.lean = 0; if (part === 1) { phase = 'hang'; stopped(); void fill(10); } else { phase = 'done'; arrive(); void fill(20); } }
     }
     function chase() { const e = me.d + 3.2, q = ss(0, 24, me.d), s = steep(me.d - 1); k.shot({ at: V(bend(e) + me.u * 0.6, fall(e) + 1.55 + me.air * 0.4, Z0 - e), yaw: lerp(0.95, tall ? 0.1 : 0.2, q) - turn(me.d + 3) * 0.8, pitch: 0.235 + s * 0.85, dist: lerp(13, 11, q), speed: k.calm ? 3 : 5 }); }
     /** time is up: the clock rings, the music stops in the middle of a note */
-    function stopped() { sound.pause(true); k.fx('bump'); inner.hv -= 2.5; for (let i = 0; i < 3; i++) void k.wait(i * 0.5).then(() => { k.fx('bell', 0.9); if (!k.calm) void k.wobble(bell, 0.2, 0.45); }); }
+    function stopped() { sound.volume(0); k.fx('bump'); inner.hv -= 2.5; for (let i = 0; i < 3; i++) void k.wait(i * 0.5).then(() => { k.fx('bell', 0.9); if (!k.calm) void k.wobble(bell, 0.2, 0.45); }); }
     function arrive() { me.on = false; k.bed.pose = 'stand'; w.edge = { x: END.x, z: END.z, r: 9.6 }; k.bed.v = 0; k.fx('thud'); k.puff(k.bed.x, k.bed.z, 10, 0.3); void k.walk(k.bed.x, k.bed.z, 9); }
     /** straight to a place on the track, when a dream is opened in the middle */
     function jump(d: number, p: number) { part = p; me.on = true; w.edge = { x: 0, z: -110, r: 1e4 }; me.d = d; me.u = me.v = me.uv = 0; me.y = me.gy = fall(d); k.bed.pose = 'lie'; seat(); place(0.016); for (const b of blocks) if (b.d < d) { b.on = 4; b.m.visible = false; } }
@@ -168,12 +186,24 @@ export default stage({
 
     return {
       start: [0, 8, Math.PI],
-      line(_, i, beat) { if (!beat && phase === 'walk' && i === 1) { k.shot({ at: V(0, TOP + 1.5, 6.2), yaw: 0.4, pitch: 0.25, dist: 12.5, speed: 1.5 }); k.cam.cut(); } },
+      line(_, i, beat) {
+        // The overview looks up at the slide from below the platform.
+        // Cut to Wael when he speaks so the next move stays above the cloud.
+        if (beat === 'intro' && i === 1) {
+          k.shot({ at: V(0, TOP + 1.5, 6.2), yaw: 0.4, pitch: 0.25, dist: 12.5 });
+          k.cam.cut();
+        }
+      },
       beat(id) {
-        if (id === 'top') { watch = 7; k.shot({ at: V(0.4, TOP + 1, 2), yaw: 0.34, pitch: 0.29, dist: 16, speed: 1.7 }); }
+        if (id === 'top') {
+          watch = 7;
+          k.shot({ at: V(0.4, TOP + 1, 2), yaw: 0.34, pitch: 0.29, dist: 16, speed: 1.7 });
+          // Fast clicks can advance both lines before the close-up paints.
+          if (k.cam.dist > 30) k.cam.cut();
+        }
         if (id === 'letters') { me.d = clamp(Z0 - k.bed.z, -4, 1); me.u = clamp(k.bed.x, -2.6, 2.6); me.v = 1.2; me.skew = wrap(k.bed.yaw - Math.PI); me.y = me.gy = fall(me.d); me.on = true; w.edge = { x: 0, z: -110, r: 1e4 }; k.bed.pose = 'lie'; part = 1; phase = 'ride'; k.fx('whoosh'); if (!voice.held) void board(); }
         if (id === 'cut') { if (phase !== 'hang') { jump(HALT, 1); stopped(); } phase = 'hang'; }
-        if (id === 'again') { if (phase !== 'hang') jump(HALT, 1); enough(10); planted = true; rolled.visible = sign.visible = false; flag.visible = true; phase = 'grow'; grown = 0; sound.pause(false); }
+        if (id === 'again') { if (phase !== 'hang') jump(HALT, 1); enough(10); planted = true; rolled.visible = sign.visible = false; flag.visible = true; phase = 'grow'; grown = 0; sound.volume(1); }
         if (id === 'bottom') {
           if (phase !== 'done') { jump(LAND, 2); grown = 9; enough(20); phase = 'done'; arrive(); } const b = k.bed; k.shot({ at: V(b.x - (tall ? 0.82 : 0.35), b.y + 1.3, b.z - (tall ? 0.6 : 0.3)), yaw: EYE, pitch: 0.17, dist: 9.6, speed: 1.7 });
           const to = { x: b.x - 0.95, z: b.z - 2.3 }; size = 0.86; void k.tween(0.6, (q) => { front.on = q; }); void k.wait(0.4).then(() => { k.fx('hop'); k.putDown(voice, to.x, to.z); voice.yaw = EYE; voice.face(b.x + 5, b.z - 8); if (voice.shade) voice.shade.rx = voice.shade.rz = 0.5; voice.leap(3.4); return k.wait(0.8); }).then(() => { smartM.visible = true; k.fx('pop'); chew = 1; return k.grow(smartM, 0.4); });
@@ -189,11 +219,11 @@ export default stage({
         else if (phase === 'grow') {
           grown += dt; me.rock *= Math.exp(-dt * 3); place(dt); k.shot({ at: V(k.bed.x - (tall ? 2.6 : 0.5), k.bed.y + 1.6, k.bed.z - 5.5), yaw: tall ? 0.15 : 0.5, pitch: 0.25, dist: 19, speed: 2.4 }); if (grown > N * 0.14 + 0.8) { part = 2; phase = 'ride'; k.fx('whoosh'); }
         }
-        for (const s of parts) { const q = clamp((grown - s.t) / 0.5), on = q > 0; if (on && !s.rung) { s.rung = true; if (phase === 'grow') { k.note(NOTES[Math.round(s.t / 0.14) % 10], { len: 0.5, loud: 0.8 }); k.fx('paper', 0.6); } } const y = on ? 8 * (1 - q) ** 2 - 0.5 * Math.sin(q * 3.1416) * q : 0; for (const m of s.m) { m.visible = on; m.position.y = y; } if (s.post) { s.post.visible = on; s.post.position.y = -30 * (1 - q) ** 2; } }
+        for (const s of parts) { const q = clamp((grown - s.t) / dropTime), on = q > 0; if (on && !s.rung) { s.rung = true; if (phase === 'grow') { k.note(NOTES[Math.round(s.t / 0.14) % 10], { len: 0.5, loud: 0.8 }); k.fx('paper', 0.6); } } const y = on ? 8 * (1 - q) ** 2 - 0.5 * Math.sin(q * 3.1416) * q : 0; for (const m of s.m) { m.visible = on; m.position.y = y; } if (s.post) { s.post.visible = on; s.post.position.y = -30 * (1 - q) ** 2; } }
         // letters wait, bob, and fly into the crumb
         voice.g.localToWorld(mouth.set(0, 0.5, 0.3)); near = !near;
         for (const b of blocks) {
-          if (b.on === 0 || b.on === 3) { const s = b.d - (phase === 'walk' ? 0 : me.d); b.m.visible = s > -14 && s < 84 && (b.part === 1 || grown * 7 > b.d - CUT - 2) && !(phase === 'done' && b.d > LEN - 30); b.m.position.y = fall(b.d) + 1.02 + (k.calm ? 0 : 0.1 * Math.sin(t * 2.2 + b.d)); }
+          if (b.on === 0 || b.on === 3) { const s = b.d - (phase === 'walk' ? 0 : me.d); b.m.visible = s > -14 && s < 84 && grown >= b.revealAt && !(phase === 'done' && b.d > LEN - 30); b.m.position.y = fall(b.d) + 1.02 + (k.calm ? 0 : 0.1 * Math.sin(t * 2.2 + b.d)); }
           else if (b.on === 2) { b.t += dt * 2.6; const q = clamp(b.t), e = q * q * (3 - 2 * q); b.m.visible = b.t > 0; b.m.position.lerpVectors(b.from, mouth, e); b.m.position.y += 5.5 * q * (1 - q); b.m.rotation.x += dt * 7; b.m.scale.setScalar(Math.max(0.05, 1 - e * 0.85)); if (b.t >= 1) { b.on = 4; b.m.visible = false; chew = 1; } }
         }
         // the crumb: grows, chews, talks
@@ -208,7 +238,7 @@ export default stage({
         if (beat === 'letters' || beat === 'again') { auto = true; while (k.story.beat === beat) await k.wait(0.2); auto = false; }
         if (beat === 'cut') { await k.wait(1.4); plant(); while (k.story.beat === beat) await k.wait(0.2); }
       },
-      dispose() { for (const [n, f] of events) removeEventListener(n, f as EventListener, true); sound.pause(false); },
+      dispose() { for (const [n, f] of events) removeEventListener(n, f as EventListener, true); sound.volume(1); },
     };
   },
 });

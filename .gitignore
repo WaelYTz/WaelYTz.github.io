@@ -1,6 +1,8 @@
 node_modules/
 dist/
 shots/
+# Local drafts for Wael to review separately from the website.
+/profile-draft/
 *.log
 # local one-off test and debug scripts
 scripts/_*

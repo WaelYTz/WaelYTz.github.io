@@ -5,6 +5,9 @@ import { INK } from '../../gfx/ink';
 import * as W from '../../gfx/things';
 import { crown } from '../../core/bedparts';
 import { stage } from '../kit';
+import { note as noteShape } from '../../gfx/props-b';
+import { sound } from '../../core/audio';
+import { bedtime } from './bedtime';
 
 export default stage({
   id: 'opening', tune: 'calm',
@@ -33,6 +36,16 @@ export default stage({
     desk.set('#fff0dc', 107).push().mv(-0.05, 1.21, 0.3).box(1.1, 0.06, 0.36, 0.03, 2).pop(); desk.set('#fff0dc', 108).push().mv(0.82, 1.22, 0.3).ball(0.1, 0.06, 0.15, 10).pop();
     ([[-1.25, 0.25, '#ff9dc6'], [-1.35, -0.3, '#8ff0c0'], [1.32, -0.2, '#ffc93c']] as const).forEach(([x, z, c], i) => W.put(desk, x, 1.17, z, (g) => W.mug(g, c, 110 + i * 3, i > 0), 0.72, 0.6 + i));
     k.add(desk, { x: 6.45, z: -2, yaw: -Math.PI / 2, solid: 0.6, h: 1 }); for (const z of [-3.2, -0.8]) k.solid({ x: 6.5, z, r: 0.7, h: 1 }); const glow = k.lamp(5.7, -2, 1.9, 4.2, [0.62, 0.86, 1]);
+    // Headphones hanging off the chair, with notes that follow actual playback.
+    const phones=new Geo();
+    phones.set('#412874',164).tube([[-.25,-.12,0],[-.26,.12,0],[0,.32,0],[.26,.12,0],[.25,-.12,0]],.05,8,6);
+    for(const side of [-1,1]){
+      phones.set('#b9a6ff',165).push().mv(.247*side,-.123,0).ball(.113,.16,.147,14).pop();
+      phones.set('#ffdc5b',166).push().mv(.315*side,-.134,.073).rot(0,.92*side,0).star(.076).pop();
+    }
+    k.add(phones,{x:4.48,z:-1.97,y:1.74,yaw:-.62});
+    const notes=['#ffdc74','#ffe7f0','#abe9ff'].map((col,i)=>
+      k.add(noteShape(new Geo(),col,167+i,i===1),{x:4.47,z:-1.88,y:2,yaw:-.66,s:.3}));
     const chair = new Geo(); chair.set('#ef3f60', 120).push().mv(0, 0.78, 0).box(0.95, 0.2, 0.9, 0.09, 2, 0.03).pop(); chair.set('#ef3f60', 121).push().mv(0, 1.45, 0.42).rot(0.12, 0, 0).box(0.9, 0.95, 0.16, 0.08, 2, 0.04).pop(); chair.set('#3b3357', 122).limb([0, 0.7, 0], [0, 0.22, 0], 0.07, 0.07, 8); for (let i = 0; i < 5; i++) { const a = i * 1.257; chair.limb([0, 0.2, 0], [Math.cos(a) * 0.5, 0.1, Math.sin(a) * 0.5], 0.05, 0.05, 6); } k.add(chair, { x: 4.4, z: -1.7, yaw: 1.9, solid: 0.55, h: 0.9 });
     // on the floor: a cable, a tower of books, a bag, a sock
     const mess = new Geo(); mess.set('#3b3357', 130).tube([[5.6, 0.04, -3.4], [4.4, 0.04, -4.1], [2.7, 0.04, -3.6], [1.9, 0.04, -4.6], [0.6, 0.04, -5.2]], 0.045, 6, 5); mess.push().mv(4.6, 0, 4.2); ['#8ff0c0', '#ffc93c', '#c9a0ff', '#ef3f60'].forEach((c, i) => mess.set(c, 132 + i).push().mv(0.05 * Math.sin(i * 9), 0.12 + i * 0.22, 0).rot(0, i * 0.7, 0).box(1.05 - i * 0.08, 0.2, 0.76, 0.03, 1).pop()); mess.pop(); mess.push().mv(4.6, 0.88, 4.2); W.mug(mess, '#6fd3ff', 138, false); mess.pop();
@@ -47,9 +60,20 @@ export default stage({
     const leg = () => { if (n > 3) return; const i = order[n++]; k.fx('creak'); k.fx('pop', 0.6); void k.tween(0.42, (q) => { C[i] = 1 - (1 - q) ** 3; }); k.story.count('legs'); k.note(['D4', 'F#4', 'A4', 'D5'][n - 1]); if (n === 4) { b.pose = 'stand'; void k.wait(0.6).then(() => { b.corners = null; b.bump(-1.4); }); } };
     return {
       start: [0.2, 0.2, Math.PI],
+      bedtime: () => bedtime(k),
       beat(id) { beat = id; if (id === 'stand') k.shot({ at: V(0.3, 1.4, -0.6), yaw: 0.42, pitch: 0.34, dist: 10.6 }); else if (id === 'door') { b.pose = 'stand'; b.corners = null; k.shot(null); } },
       async before(id) { if (id !== 'outside') return; k.hold(true); k.fx('open'); k.shot({ at: V(-4.8, 1.6, 0), yaw: 1.05, pitch: 0.3, dist: 8.6, speed: 2.4 }); void k.walk(-6.4, 0, 0.3); await k.tween(1.1, (q) => { hinge.rotation.y = -1.9 * q * q * (3 - 2 * q); under.r = 3.2 + 6 * q; }); await k.become('hub', '#fff3da'); },
-      update(dt, t) { glow.on = 0.95 + 0.04 * Math.sin(t * 5.3); if (beat !== 'door') return; if (!creaked && Math.hypot(b.x - 3.2, b.z + 2.2) < 1.7) { creaked = true; k.fx('creak'); k.story.aside('creak'); } still = Math.abs(b.v) < 0.1 ? still + dt : 0; if (still > 15) k.story.aside('idle'); },
+      update(dt, t) {
+        const music=sound.musicTime;
+        notes.forEach((n,i)=>{
+          n.visible=sound.audible && !k.calm;
+          if (!n.visible) return;
+          const p=(music/3+i/3)%1;
+          n.position.set(4.43-.56*p+.152*Math.sin(9*p),1.96+1.53*p,-1.85);
+          n.rotation.z=.27*Math.sin(p*6.28);
+          n.scale.setScalar(.31*Math.sin(p*Math.PI));
+        });
+        glow.on = 0.95 + 0.04 * Math.sin(t * 5.3); if (beat !== 'door') return; if (!creaked && Math.hypot(b.x - 3.2, b.z + 2.2) < 1.7) { creaked = true; k.fx('creak'); k.story.aside('creak'); } still = Math.abs(b.v) < 0.1 ? still + dt : 0; if (still > 15) k.story.aside('idle'); },
       action: () => (beat === 'stand' && n < 4 ? { label: ['First leg', 'Second leg', 'Third leg', 'Last leg'][n], act: leg } : null),
       async bot(id) { if (id === 'stand') while (n < 4) { leg(); await k.wait(0.6); } },
     };

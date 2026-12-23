@@ -1,4 +1,4 @@
-// Final ranks only, each checked on the live board on 2026-12-23. Boards that are not public are listed without a link.
+// Public results checked on 2026-12-23. EXAI uses Wael's own record and has no public board link.
 
 export interface Result {
   id: string;
@@ -34,10 +34,10 @@ export const RESULTS: Result[] = [
     id: 'exai',
     event: 'EXAI 2026',
     what: 'National AI datathon, seven challenges in four days',
-    short: 'national AI datathon, 0.21 points behind first',
+    short: 'national AI datathon, two challenge wins',
     rank: 2,
     of: 22,
-    note: 'With team BlackWater, 0.21 points behind first place, and first in two of the seven challenges',
+    note: 'BlackWater won Tarqim and Hamma Trees with perfect scores',
     cv: 'national AI datathon, with team BlackWater',
     top: true,
   },
@@ -57,11 +57,11 @@ export const RESULTS: Result[] = [
     id: 'tfb',
     event: 'IEEE Big Data Cup',
     what: 'TrafficFlowBench, on Kaggle',
-    short: 'traffic forecasting on Kaggle, alone',
+    short: 'solo traffic forecasting entry on Kaggle',
     rank: 51,
     of: 801,
-    note: 'Alone',
-    cv: 'Kaggle, TrafficFlowBench, alone',
+    note: 'Solo entry',
+    cv: 'Kaggle, TrafficFlowBench, solo entry',
     solo: true,
     url: 'https://www.kaggle.com/competitions/2026-ieee-big-data-traffic-flow-bench/leaderboard',
     top: true,
@@ -84,8 +84,8 @@ export const RESULTS: Result[] = [
     short: '',
     rank: 187,
     of: 1458,
-    note: 'Alone',
-    cv: 'Kaggle, alone',
+    note: 'Solo entry',
+    cv: 'Kaggle, solo entry',
     solo: true,
     url: 'https://www.kaggle.com/competitions/filament-segmentation-2026/leaderboard',
   },

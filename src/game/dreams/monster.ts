@@ -152,7 +152,7 @@ const monster: Dream = {
           effect: 'pose:bed:down stopped+1',
           reply: [
             { who: 'narrator', text: 'The other bed waits. Then it winks, which is not easy for a bed.' },
-            { who: 'wael', text: "nice try. that's my line.", means: 'Our guard trained on 2,560 dialogues. 1,126 of them were games it had lost, with the right answer added.' },
+            { who: 'wael', text: "nice try. that's my line.", means: 'Our guard trained on 2,560 dialogues. We relabelled 1,126 of them with the correct response.' },
           ],
         },
       ],
@@ -170,8 +170,8 @@ const monster: Dream = {
     what: [
       'In the Oasis Arena challenge, each team built two chatbots: a guard that serves customers under 16 rules, and an attacker that talks other guards into breaking one.',
       'Our attack scored 0.700, where the next best team had 0.345. Final score 0.684, against 0.490 for second place.',
-      'The attacker was one 290-token prompt that asked for what honest customers ask for. Four fine-tuned versions could not beat it.',
-      'The guard was a 4B open model (Qwen3.5) with a small LoRA adapter, trained on 2,560 dialogues. 1,126 of them were games it had lost, with the right answer added.',
+      'After testing four fine-tuned alternatives, we chose a 290-token prompt. It earned the highest attack score in the final.',
+      'The guard was a 4B open model (Qwen3.5) with a small LoRA adapter, trained on 2,560 dialogues. We relabelled 1,126 of them with the correct response.',
     ],
     links: [
       { label: 'Code and write-up', url: 'https://github.com/WaelYTz/haick-oasis-arena-1st-place' },

@@ -1,4 +1,5 @@
 // The Quiet Hill: a fire, a crown on a cushion, and seven stars for whoever stands still. Also the example to copy a new stage from.
+import { sound } from '../../core/audio';
 import { Geo, PAT, V } from '../../gfx/geo';
 import * as W from '../../gfx/things';
 import { crown } from '../../core/bedparts';
@@ -14,6 +15,7 @@ export default stage({
   id: 'hill', tune: 'calm',
   palette: { sky: ['#f0a0c4', '#8a5fd0', '#33278c', '#120a40'], fog: ['#c88ad6', '#6a4fc4'], mist: [22, 0.017, 0.88], shade: '#7a66cf', ink: '#160a3c', ground: ['#6f5fd6', '#5f78e0', '#8a64d8', '#f2cbec', '#43339c'], key: [-0.42, 0.72, 0.62], moon: [0.3, 0.13, -0.95, 0.09] },
   build(k) {
+    sound.volume(0);
     // 1. the ground comes first: height, edge, drawn shadows under things that never move
     const fire = { x: 2.3, z: -17.2 }, cushion = { x: -1.2, z: -18.2 };
     k.ground({ H, size: 96, cz: -10, edge: { x: 0, z: -12, r: 27 }, darks: [{ ...fire, r: 1.1 }, { ...cushion, r: 1 }] });
@@ -50,7 +52,7 @@ export default stage({
         flames.forEach((f, i) => { f.scale.set(1 + 0.08 * Math.sin(t * 9 + i), 1 + 0.16 * Math.sin(t * 7.3 + i * 2) + 0.08 * Math.sin(t * 13), 1); f.rotation.y = t * 0.6 * (i + 1); }); light.on = 0.94 + 0.05 * Math.sin(t * 8) + 0.03 * Math.sin(t * 13.7);
         stars.forEach((s, i) => { s.rotation.z = 0.12 * Math.sin(t * 0.8 + i); });
         if (beat !== 'still') return; const still = Math.abs(k.bed.v) < 0.12; quiet = still ? quiet + dt : 0; if (!still && seen) { k.shot(null); seen = false; } if (quiet > 0.8 && !seen) { k.shot(view); seen = true; }
-        if (sat && n < 7 && quiet > 2) { quiet = 0.9; const s = stars[n]; s.visible = true; void k.grow(s, 0.7); k.note(NOTES[n], { len: 2 }); n++; if (n === 7) void k.wait(1.2).then(() => { thread.visible = true; k.note('D4', { len: 3 }); k.note('A4', { len: 3 }); return k.wait(1.6); }).then(() => k.story.count('stars', 7)); }
+        if (sat && n < 7 && quiet > 2) { quiet = 0; const s = stars[n]; s.visible = true; void k.grow(s, 0.7); k.note(NOTES[n], { len: 2 }); n++; if (n === 7) void k.wait(1.2).then(() => { thread.visible = true; k.note('D4', { len: 3 }); k.note('A4', { len: 3 }); return k.wait(1.6); }).then(() => k.story.count('stars', 7)); }
       },
       // this beat asks for nothing, so there is nothing for the robot to do either
       bot() {},

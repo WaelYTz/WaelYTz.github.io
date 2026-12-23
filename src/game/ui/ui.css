@@ -105,7 +105,14 @@ dialog a.btn{text-decoration:underline;text-underline-offset:.2em;text-decoratio
 #nogl{position:fixed;inset:0;display:grid;place-content:center;justify-items:start;gap:14px;padding:24px;z-index:9;color:var(--paper);background:linear-gradient(#20135c,#5438b3)}
 #nogl h2{margin:0;font-size:clamp(30px,5vw,52px);line-height:1.05}
 #nogl p{margin:0;max-width:34em;font-size:19px}
+.channel{display:grid;grid-template-columns:1fr auto;row-gap:0}
+.channel small{color:#684699}
+.mix{display:flex;grid-column:1 / -1;align-items:center;gap:14px}
+.mix input{flex:1;min-width:0;height:40px;accent-color:#6640c4;cursor:pointer;margin:0}
+.mix .level{min-width:3em;text-align:right;font-variant-numeric:tabular-nums}
+.dream-url{flex:1 0 100%;max-width:100%;min-width:0;min-height:44px;padding:.35em .6em;color:var(--ink);background:#fff;border:2px dashed currentColor;border-radius:10px;font:inherit}
 #nogl .links{display:flex;flex-wrap:wrap;gap:10px;color:var(--ink)}
+#nogl:not([hidden]){z-index:14}
 #stats{position:fixed;left:8px;top:50%;font:12px/1.4 ui-monospace,monospace;background:#000a;color:#fff;padding:6px 8px;z-index:9;white-space:pre;pointer-events:none}
 @keyframes pop{0%{transform:scale(.92)}55%{transform:scale(1.035)}100%{transform:none}}
 @keyframes rise{0%{opacity:0;transform:translateY(14px)}100%{opacity:1}}
@@ -124,7 +131,146 @@ dialog a.btn{text-decoration:underline;text-underline-offset:.2em;text-decoratio
 @media (max-height:480px){#title{top:56px}#title h1{font-size:42px}#goal{max-width:40vw}#goal span{display:none}.pick{min-height:44px;font-size:16px}#picks{gap:6px;width:min(560px,60vw)}}
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01s!important;transition-duration:.01s!important}}
 .calm *{animation-duration:.01s!important;transition-duration:.01s!important}
+dialog.sunrise-end {width:min(750px,calc(100vw - 22px));max-height:94dvh;background:#fff5db}
+.sunrise-end::backdrop {background:rgba(34,20,71,.7)}
+.sunrise-end .postmark{flex:none;padding:15px 56px 15px 18px;font-size:clamp(14px,3.6vw,18px);font-weight:800;color:#624197}
+.sunrise-end .x{right:6px;top:4px}
+.sunrise-end .in {padding:0 0 8px;text-align:center}
+.sunrise-art {border-bottom:3px solid var(--ink);background:#ffda9e}
+.sunrise-art svg {display:block;width:100%;height:auto}
+.sunrise-end h2 {margin:16px auto 12px;padding:0 12px;font-size:clamp(22px,4vw,32px)}
+.sunrise-end .letter {max-width:48ch;margin:0 auto;padding:0 20px;font-size:clamp(15px,2vw,18px)}
+.sunrise-end .signed {font-weight:800;margin:9px 16px;color:#6b3795;rotate:-2deg}
+.sunrise-end .route {font-size:14px;margin:12px 14px}
+.sunrise-end .foot {justify-content:center;gap:9px;padding:14px 12px 18px}
+.sunrise-end .foot .btn {font-size:15px;text-decoration:none}
+.last-star {font-size:16px;font-weight:700;background:#ffe297;padding:12px;margin-right:36px!important;border-radius:12px 16px 12px 18px}
+@media(max-width:620px){.sunrise-end .foot {display:grid;grid-template-columns:1fr 1fr}.sunrise-end .foot .btn{font-size:14px;text-align:center;padding:4px}}
+@media(max-height:480px){.sunrise-end .foot{padding:6px;gap:6px;display:flex}.sunrise-end .foot .btn{font-size:13px}.sunrise-art svg{max-height:36vh}}
 #say{animation-duration:4.2s!important}
 .card .back:focus-visible{outline:none!important;box-shadow:none!important}
 @media (max-width:760px){body:has([data-dialog=postcard][open]) :is(nav){visibility:hidden}}
 @media (max-width:380px){:is(nav) :is(a,button){font-size:13px;padding-left:.5em;padding-right:.5em}}
+
+/* The bedroom is already behind the title when the last stars settle. */
+#load,#skipIntro,body:not(.play) #bar,body:not(.play) #low{display:none}
+.loading #load{position:fixed;inset:0;display:grid;align-content:center;justify-items:center;color:var(--paper);background:#20135c;gap:12px;z-index:12}
+#load strong{font-size:48px;color:var(--gold);animation:twinkle 1.45s ease-in-out infinite alternate}
+@keyframes twinkle{to{transform:scale(.8) rotate(30deg)}}
+.entering #skipIntro{display:inline-flex;position:fixed;right:var(--r);bottom:var(--b);z-index:6}
+:is(.loading,.entering) #title{visibility:hidden;opacity:0;transform:translateY(18px)}
+#title{top:0;bottom:0;left:0;width:100%;max-width:none;display:flex;align-items:flex-start;flex-direction:column;justify-content:center;padding:6vh 0 3vh 6vw;background:linear-gradient(90deg,#2112489e,transparent 65%)}
+#title .back-site{position:fixed;top:var(--t);left:var(--l);color:var(--paper);background:var(--ink);border-radius:12px;padding:10px 17px;text-decoration:none;min-height:44px}
+#title .back-site:hover{color:var(--gold)}
+#title h1{font-size:clamp(54px,min(7.1vw,13vh),114px);line-height:1.02;pointer-events:none}
+#title em{font-size:1.32em;color:var(--gold);font-style:normal}
+#title p{font-size:clamp(15px,1.3vw,20px);padding:.55em .85em;background:#1b0e45ea;max-width:44vw}
+#title .row{display:grid;grid-template-columns:1.16fr 1fr;gap:12px;width:min(39vw,405px);margin-top:22px}
+#title .btn{min-height:48px;font-size:clamp(15px,1.33vw,19px);padding-inline:.55em}
+#title #go{box-shadow:0 5px var(--ink)}
+@media (max-aspect-ratio:1.05/1) {
+ #title{align-items:center;text-align:center;justify-content:flex-start;padding:calc(var(--t) + 49px) 12px 0;background:linear-gradient(180deg,#1b0e45b0,transparent 57%)}
+ #title h1{font-size:clamp(45px,min(12.8vw,8.8vh),88px);line-height:.97}
+ #title p{max-width:100%;font-size:clamp(14px,2.8vw,19px);margin-top:.55em}
+ #title .row{position:absolute;bottom:max(4vh,var(--b));width:min(92vw,448px);gap:10px}
+}
+@media (max-height:660px) and (max-aspect-ratio:1.05/1) {
+ #title h1{font-size:min(11vw,8vh)}
+ #title p{display:none}
+ #title .row{bottom:var(--b)}
+}
+@media (max-height:560px) and (min-aspect-ratio:1.05/1) {
+ #title{padding-left:4vw;padding-top:45px}
+ #title h1{font-size:clamp(32px,12vh,63px)}
+ #title p{display:none}
+ #title .row{width:min(52vw,390px);margin-top:14px;gap:9px 6px}
+ #title .btn{font-size:14px;min-height:40px}
+ #title .back-site{top:4px;font-size:14px;min-height:37px}
+}
+
+/* HUD and the seven-stop tour */
+#goal .trip{display:flex;gap:7px;margin-top:9px;pointer-events:auto;color:var(--ink)}
+.trip .btn{font-size:14px;white-space:normal;min-height:38px;line-height:1.12}
+#bub{overflow:auto;overscroll-behavior:contain}
+#bub .row:has(> [hidden] + [hidden]){display:none}
+#picks{max-height:47dvh;overflow:auto;overscroll-behavior:contain;padding:3px 4px 6px}
+body:has(#picks) :is(#low,#act){visibility:hidden}
+.btn.help{background:#b8efdf}
+@media(max-width:700px){
+ #act{max-width:calc(100vw - 153px);font-size:16px;min-height:55px;padding:.47em .7em}
+ #act kbd{display:none}
+ #act small{font-size:12px}
+ #low{flex-direction:column-reverse;gap:5px}
+ #low .btn{font-size:14px;min-height:40px}
+ body:has(#goal .trip) #low{display:none}
+}
+@media(max-height:500px){
+ #goal{top:var(--t);max-width:46vw}
+ #goal b{font-size:14px}
+ #goal .trip{margin-top:5px}
+ #bar{left:auto}
+ #bar .btn{padding:.3em .44em;font-size:14px;min-height:38px}
+ #bub .txt,#bub .cl{font-size:14px}
+ #bub{padding:9px 12px}
+ #picks{max-height:43dvh}
+}
+
+/* Sewn patches double as the fast travel menu. */
+dialog.quilt{width:min(845px,calc(100vw - 22px));max-height:94dvh}
+.quilt h2{margin-bottom:2px}
+.quilt .counter{margin:0 0 14px;font-size:16px}
+.quilt .counter b{display:inline-block;background:var(--gold);padding:3px 9px;border-radius:8px;transform:rotate(-2deg)}
+.atlas{display:grid;grid-template-columns:1.7fr 1fr;align-items:center;gap:22px;padding:0 0 16px}
+.squares{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;background:#695097;padding:7px;border-radius:16px;border:3px solid var(--ink);box-shadow:0 4px 0 var(--ink)}
+.patch{position:relative;display:flex;flex-direction:column;align-items:center;border-radius:9px;border:0;min-height:80px;gap:1px;padding:9px 0 10px;color:var(--ink);transition:transform .2s;font-size:14px;font-weight:800}
+.patch::before{content:"";position:absolute;inset:4px;border:1.7px dashed #2113506a;border-radius:7px}
+.patch svg{width:60%;max-height:59px;transform:rotate(-5deg)}
+.patch:nth-child(2n) svg{transform:rotate(5deg)}
+.patch:hover{transform:translateY(-3px)}
+.patch[aria-pressed=true]{box-shadow:0 0 0 3px var(--ink),0 0 0 6px var(--gold);z-index:2;transform:rotate(-3deg) scale(1.035)}
+.patch:focus-visible{outline:4px solid var(--ink);z-index:3}
+.patch b{position:absolute;display:grid;place-items:center;right:-2px;top:-2px;width:24px;height:24px;color:var(--gold);border-radius:50%;background:var(--ink)}
+.postit small{font-size:15px;line-height:1.23;display:block;color:#66449f;font-weight:600}
+.postit h3{font-weight:800;font-size:26px;line-height:1.12;letter-spacing:-.025em;margin:7px 0}
+.postit p{font-size:16px}
+.postit .links{margin-top:12px;gap:6px}
+.postit .btn{font-size:15px;padding-inline:.54em}
+@media(max-width:375px){.postit .btn{font-size:14px;padding-inline:.34em}}
+@media(max-width:720px){
+ .atlas{grid-template-columns:1fr;gap:16px}
+ .patch{font-size:clamp(11px,3.2vw,14px);min-height:50px;padding:7px 0}
+ .patch svg{max-height:clamp(28px,5dvh,50px)}
+ .squares{padding:5px;gap:3px}
+ .postit h3{font-size:21px;margin:3px 0}
+ .postit p{margin:5px 0}
+ .quilt .counter,.postit p{font-size:14px}
+ .postit small{display:none}
+ dialog .foot{gap:6px;padding:10px 11px 14px}
+ dialog .foot .btn{font-size:14px;padding:.36em .59em;white-space:normal}
+}
+@media(max-height:620px){
+ .quilt .counter{margin-bottom:7px;font-size:14px}
+ .quilt .in{padding:12px}
+ .quilt .foot{padding:7px;flex-wrap:nowrap;justify-content:center}
+ .quilt .foot .btn{font-size:13px;padding:.28em .49em}
+ .quilt h2 small{display:none}
+ .quilt .counter{max-width:calc(100% - 24px)}
+ .quilt .patch{font-size:11px;padding:5px 0 6px}
+ .quilt .postit p{line-height:1.2;margin:4px 0}
+ .quilt .postit .links{margin-top:8px}
+ .atlas{gap:11px}
+ .postit h3{font-size:19px}
+}
+.credit{display:block;margin-bottom:3px}
+dialog .links:last-child{padding-bottom:8px}
+@media(max-height:480px) and (min-width:721px) {
+ .quilt .patch{padding:4px 0 5px;min-height:45px}
+ .quilt .patch svg{max-height:clamp(23px,9dvh,39px)}
+ .quilt .atlas{padding-bottom:6px;gap:16px}
+ .quilt .counter{margin-bottom:5px;line-height:1.12}
+ .quilt .in{padding-top:7px}
+ .quilt h2{font-size:22px}
+ .quilt .foot{padding:4px 10px}
+ .quilt .squares{padding:5px}
+ .quilt .postit p{font-size:14px}
+}

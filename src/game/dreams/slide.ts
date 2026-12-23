@@ -80,12 +80,12 @@ export default slide;
 
 /** letters:N plays when the bed has caught N letters */
 export const asides: Record<string, Line[]> = {
-  'letters:3': [{ who: 'voice', text: 'th. th. the. the the the.' }],
-  'letters:7': [{ who: 'voice', text: 'the bed is a bed is a bed.' }],
-  'letters:8': [{ who: 'wael', text: 'it likes beds. good taste.' }],
-  'letters:13': [{ who: 'voice', text: 'the bed is going down. the bed is happy.' }],
-  'letters:17': [{ who: 'voice', text: 'I think the bed is going somewhere.' }],
-  'letter:missed': [{ who: 'wael', text: "leave it. there's always more reading." }],
+  'letters:3': [{ belowOnPhone: true, who: 'voice', text: 'th. th. the. the the the.' }],
+  'letters:7': [{ belowOnPhone: true, who: 'voice', text: 'the bed is a bed is a bed.' }],
+  'letters:8': [{ belowOnPhone: true, who: 'wael', text: 'it likes beds. good taste.' }],
+  'letters:13': [{ belowOnPhone: true, who: 'voice', text: 'the bed is going down. the bed is happy.' }],
+  'letters:17': [{ belowOnPhone: true, who: 'voice', text: 'I think the bed is going somewhere.' }],
+  'letter:missed': [{ belowOnPhone: true, who: 'wael', text: "leave it. there's always more reading." }],
 };
 export const hints: Record<string, string[]> = {
   top: ['The edge is right there.', 'Walk to the end of the cloud.'],

@@ -177,7 +177,7 @@ export default stage({
     }
     const plants = async () => { for (let i = 0; i < 10; i += 2) { for (const o of [sprouts[i], sprouts[i + 1]]) { o.visible = true; void k.tween(0.45, (q) => o.scale.setScalar(1.9 * (q + 0.35 * Math.sin(q * 3.14)))); } k.note(['D4', 'F4', 'A4', 'D5', 'F5'][i / 2], { len: 1.4, loud: 0.7 }); await k.wait(0.22); } };
     async function close(slow = true) {
-      if (closing) return; closing = true; lid.visible = true; if (slow) { k.hold(true); k.fx('creak'); await k.tween(0.35, (q) => lid.scale.set(1, q + 0.01, 1)); k.fx('thud', 0.6); } lamp.on = 0; lights(false); while (burning) blowOut(); sound.play('calm'); seventh.visible = P.seven.visible = halo.visible = true; wall7.off = false; for (const f of flies) f.o.visible = true;
+      if (closing) return; closing = true; lid.visible = true; if (slow) { k.hold(true); k.fx('creak'); await k.tween(0.35, (q) => lid.scale.set(1, q + 0.01, 1)); k.fx('thud', 0.6); } lamp.on = 0; lights(false); while (burning) blowOut(); sound.volume(0); seventh.visible = P.seven.visible = halo.visible = true; wall7.off = false; for (const f of flies) f.o.visible = true;
       await tone(OFF, BLACK, slow ? 1.1 : 0.01); moon.visible = false; shut = true; light.at.set(0, 2.4, 10.2); light.col = [1.4, 2.7, 2.1]; light.r = 7; light.on = 1; if (slow) { await k.wait(0.35); k.hold(false); } k.story.flag('lantern-closed');
     }
     async function growTree() {

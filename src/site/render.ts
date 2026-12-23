@@ -3,6 +3,9 @@ import { EDUCATION, EMAIL_OBFUSCATED, EXPERIENCE, LANGUAGES, PROFILE, SERVICES, 
 import { ALL_PROJECTS, FEATURES, PROJECTS, type Feature, type Project } from '../content/projects';
 import { RESULTS, ordinal, type Result } from '../content/results';
 import { a, esc, t } from './html';
+import { DREAM_FOR, dreamLink } from '../content/night';
+import { illustration, nightSky } from './illustrations';
+import { pin, sunrise, garland, plane, icon, line } from './daylight';
 import { SCENE } from './scene';
 
 export const PDF = '/cv/Zitouni-Ouail-Imad-Eddine-CV.pdf';
@@ -17,6 +20,9 @@ export interface Site {
 }
 
 const codeLinks = (p: Project) => [{ label: 'Code', url: p.repo }, ...(p.extraLinks ?? [])];
+const linksFor = (p: Project) => codeLinks(p).map(l =>
+  l.label === 'Code' ? `<a href="${esc(l.url)}" aria-label="Code for ${esc(p.title)}">Code</a>` : a(l),
+).join('')+`<a href="#contact" data-mail data-subject="${esc(p.title)}" aria-label="Email Wael about ${esc(p.title)}">Ask me ↗</a>`;
 const rank = (r: Result) => `<b>${r.rank}<sup>${ordinal(r.rank)}</sup></b> <span>of ${r.of.toLocaleString('en-US')}</span>`;
 
 // ---- the first picture is a small stage: every layer has its place, in percent, in the wide and in the tall version
@@ -36,28 +42,33 @@ const big = (f: 'sky' | 'land') =>
 const Z = '<svg viewBox="0 0 30 30" aria-hidden="true"><path class="k" d="M7 7.5l15-1.5L8 23l15.5-.5" /><path d="M7 7.5l15-1.5L8 23l15.5-.5" /></svg>';
 
 const scene = () => `
-    <div class="scene" role="img" aria-label="A purple dream landscape at night, drawn in ink. Wael stands on the path: messy black hair, a smirk, headphones round the neck, a striped T-shirt. Next to him waits a bed on four wooden legs with red slippers and a crowned pig asleep in it, under a sleeping moon.">
+    <div class="scene" role="group" aria-label="Wael stands with his arms folded beside a walking bed and a sleeping moon.">
       <div class="stage">
         <div class="far">
-          ${big('sky')}
+          ${big('sky')}<div class="peach"></div>
           ${[[52, 9], [63, 24], [71, 6], [94, 13], [97, 38], [45, 17]].map(([x, y], i) => `<i class="tw" style="left:${x}%;top:${y}%;--d:${-i * 1.3}s"></i>`).join('')}
-          ${one('star', 'star', 'star')}${one('moon', 'moon', 'moon')}${one('c1', 'cloud-a', 'c1')}${one('c2', 'cloud-b', 'c2')}
+          ${one('star', 'star', 'star')}${one('moon', 'moon', 'moon')}<div class="l morning-sun" ${place('moon')}>${sunrise}</div>${one('c1', 'cloud-a', 'c1')}${one('c2', 'cloud-b', 'c2')}
         </div>
         <div class="near">
-          ${big('land')}
+          ${big('land')}${plane}
           ${two('legs', 'bed-legs', 'legs')}
           <div class="bob">${two('body', 'bed-body', 'body')}<i class="l glow" ${place('glow')}></i>${two('lamp', 'bed-lamp', 'lamp')}<span class="l zz" ${place('zz')}>${Z}${Z}${Z}</span></div>
           <div class="wael" style="aspect-ratio:${SCENE.wael.ratio}">
             <img class="torso" src="/art/wael-body.webp" ${size('wael-body')} ${inside(SCENE.wael.body)} alt="" />
             <div class="head"><div class="turn">
               <img src="/art/wael-face.webp" ${size('wael-face')} ${inside(SCENE.wael.face)} alt="" />
-              <span class="eyes" style="left:${SCENE.wael.eyes[0]}%;top:${SCENE.wael.eyes[1]}%;width:${SCENE.wael.eyes[2]}%;height:${SCENE.wael.eyes[3]}%"><img src="/art/wael-iris.webp" ${size('wael-iris')} ${inside(SCENE.wael.iris)} alt="" /></span>
+              <span class="eyes"><img src="/art/wael-iris.webp" ${size('wael-iris')} ${inside(SCENE.wael.iris)} alt="" /></span>
+              <img hidden class="reaction" src="/art/wael-face.webp" width="704" height="1100" alt="" />
               <img class="lid half" src="/art/wael-half.webp" ${size('wael-half')} ${inside(SCENE.wael.half)} alt="" /><img class="lid shut" src="/art/wael-shut.webp" ${size('wael-shut')} ${inside(SCENE.wael.shut)} alt="" />
             </div></div>
+            <button type="button" hidden data-expression aria-label="Change Wael’s expression" title="Tap Wael"></button>
+            <span role="status" data-mood class="sr"></span><span class="quip" aria-hidden="true"></span>
           </div>
           ${two('front', 'front', 'front')}
+          <button class="l sky-switch" type="button" hidden ${place('moon')}><span aria-hidden="true"></span></button>
         </div>
       </div>
+      ${nightSky}${garland}
     </div>`;
 
 /** What Wael says asleep. The plain fact always stands right next to it. Five on the whole page, not more. */
@@ -69,31 +80,54 @@ function hero(s: Site): string {
   <section class="hero" id="top" aria-labelledby="name">${scene()}
     <div class="intro">
       <div class="name">
-        <h1 id="name">${PROFILE.nameLines.map((l) => `<span>${t(l)}</span>`).join(' ')}</h1>
+        <h1 id="name">${PROFILE.nameLines.map((l) => `<span>${t(l)}</span>`).join(' ')}${line}</h1>
         <p class="or">or just ${PROFILE.short}<svg viewBox="0 0 64 34" aria-hidden="true"><path d="M60 5C48 29 24 32 6 17M6 17l3 11M6 17l11-2" /></svg></p>
       </div>
       <p class="does">${t(PROFILE.does)}</p>
-      <p class="open">${t(PROFILE.open)}</p>
-      <p class="who">${t(`Computer science at ${PROFILE.school}, fourth year of five.`)}</p>
+      <p class="open">${PROFILE.open.split(' · ').map(x=>`<span>${t(x)}</span>`).join(' ')}</p>
+      <p class="who">CS at ${PROFILE.school} · Python, PyTorch and LangGraph</p>
+      <a class="internship" href="#ooredoo">Ooredoo <span>internship </span>· Courses for 1,059 roles</a>
+      <a class="pocket-wins" href="#results" aria-label="View all competition results">
+        ${RESULTS.slice(0,2).map(r => `<span><b>${r.rank}${ordinal(r.rank)}</b> ${r.event}</span>`).join('')}
+      </a>
       <ul class="go">
-        <li><a class="btn gold" href="/resume/">Read my CV</a></li>
-        <li><a class="btn" href="#contact" data-mail>Email me</a></li>
-        ${s.game ? '<li><a class="btn night" href="/play/">Play the game</a></li>' : ''}
+        <li><a class="btn gold" href="/resume/">${icon("cv")}Read my CV</a></li>
+        <li><a class="btn" href="#contact" data-mail>${icon("mail")}Email me</a></li>
+        ${s.game ? `<li><a class="btn night" data-bedtime href="/play/?sleep">${icon("play")}Play the game</a></li>` : ''}
       </ul>
       <ul class="me">
+        <li><button data-summary type="button" hidden aria-haspopup="dialog">30-sec overview</button></li>
         <li>${a({ label: 'GitHub', url: L.github })}</li>
         <li>${a({ label: 'LinkedIn', url: L.linkedin })}</li>
         <li>${a({ label: 'Kaggle', url: L.kaggle })}</li>
+        ${s.game ? '<li class="quick-tour"><a href="/play/?tour">1-min tour</a></li>' : ''}
       </ul>
     </div>
   </section>`;
+}
+
+function summary() {
+  return `<dialog class="brief" aria-labelledby="brief-title">
+    <form method="dialog"><button class="btn" aria-label="Close overview" autofocus>×</button></form>
+    <p class="eyebrow">Wael · 30 seconds</p>
+    <h2 id="brief-title">I’m looking for an AI/ML job.</h2>
+    <p>Fourth-year computer science student at ESI Algiers. Expected graduation in June 2028. I also welcome internships and remote freelance work.</p>
+    <p class="tools">Python · PyTorch · LangGraph · scikit-learn</p>
+    <ul>
+      <li><a href="#ooredoo">Recommendations</a> At Ooredoo Algérie, I ranked 10,765 courses for 1,059 roles and explained the top three picks.</li>
+      <li><a href="#oasis">AI agents</a> My team BlackWater won HAICK 2026. We tested four fine-tuned alternatives before picking a 290-token prompt for one agent.</li>
+      <li><a href="#gpt">Training</a> I built checkpoint recovery and data checks for a 97.7M-parameter GPT with a teammate.</li>
+      <li><a href="#tfb">Forecasting</a> I placed 51st of 801 solo. Removing future readings left predictions unchanged across 160 test windows.</li>
+    </ul>
+    <div><a class="btn gold" href="/resume/">Read my CV</a><a href="#contact" data-mail class="btn">Email me</a></div>
+  </dialog>`;
 }
 
 const wins = () => `
   <section class="wins" aria-labelledby="h-wins">
     <h2 id="h-wins" class="sr">Best results</h2>
     <ol>${RESULTS.filter((r) => r.top)
-      .map((r) => `<li><p class="rank">${rank(r)}</p><p><strong>${t(r.event)}</strong> ${t(r.short)}</p>${r.id === 'exai' ? mumble('...second? fine. i was asleep.') : ''}</li>`)
+      .map((r,i) => `<li><p class="rank">${pin(i)}${rank(r)}</p><p><strong><a class="medal" href="#result-${r.id}">${t(r.event)}</a></strong> ${t(r.short)}</p>${r.id === 'exai' ? mumble('two perfect scores. next dream.') : ''}</li>`)
       .join('')}</ol>
   </section>`;
 
@@ -116,6 +150,22 @@ const PICS: Record<string, { w: number; h: number; alt: string; says?: [string, 
   ooredoo: { w: 2600, h: 415, alt: 'Odd socks on a clothesline. Only the two in the middle match.' },
 };
 
+// Show one factor in V4 with all other inputs held constant. No employee or course data.
+const courseDemo = () => `
+  <figure class="course-demo" id="course-demo" aria-labelledby="bonus-title">
+    <figcaption id="bonus-title">What if the course teaches the wrong subject?</figcaption>
+    <p>Imagine a course in the right language, at the right level and in the right format. How much should those three matches help?</p>
+    <div class="experiment" data-demo hidden>
+      <label for="topic">Topic match <span data-match>50%</span></label>
+      <input id="topic" type="range" min="0" max="100" step="1" value="50" aria-describedby="bonus-scope" />
+      <div class="scale" aria-hidden="true"><span>Unrelated</span><span>Exact match</span></div>
+      <div class="bonus"><span>Bonus from the three matches</span><output for="topic">+0.111</output></div>
+      <div class="gauge" aria-hidden="true"><i></i></div>
+    </div>
+    <p id="bonus-scope">In this example the bonus falls from +0.170 to +0.051 when the topic is unrelated. This is one part of the ranking score.</p>
+    <a href="https://github.com/WaelYTz/ooredoo-training-recommender#how-it-works">See the full ranking formula</a>
+  </figure>`;
+
 function band(p: Feature, s: Site): string {
   const pic = PICS[p.id];
   const nums = p.numbers.length
@@ -123,28 +173,35 @@ function band(p: Feature, s: Site): string {
     : '';
   return `
   <article class="band ${p.id}" id="${p.id}" aria-labelledby="h-${p.id}">
-    <div class="pic"><img src="/art/${p.id}.webp" width="${pic.w}" height="${pic.h}" loading="lazy" decoding="async" alt="${esc(pic.alt)}" />${
+    <div class="pic"><div class="artwork"><img src="/art/${p.id}.webp" width="${pic.w}" height="${pic.h}" loading="lazy" decoding="async" alt="${esc(pic.alt)}" />${illustration(p.id,pic.w,pic.h)}</div>${
       pic.says ? `<div class="note">${mumble(pic.says[0])}<p>${t(pic.says[1])}</p></div>` : ''
     }</div>
     <div class="in">
       <header>
-        <p class="from"><strong>${t(p.title)}</strong> ${t(p.context ?? '')}</p>
+        <p class="from"><strong><span aria-hidden="true" class="chapter">0${FEATURES.indexOf(p)+1}</span>${t(p.title)}</strong> ${t(p.context ?? '')}</p>
         <h3 id="h-${p.id}">${t(p.headline)}</h3>
       </header>
       <div class="say">
         <p class="lead">${t(p.problem)}</p>
         ${p.did.map((d) => `<p>${t(d)}</p>`).join('')}
+        <details class="evidence">
+          <summary>${t(p.evidence.question)}</summary>
+          <p>${t(p.evidence.decision)}</p>
+          <p>${t(p.evidence.test)}</p>
+          ${a(p.evidence.proof)}
+        </details>
       </div>
       <div class="facts">
         ${p.id === 'oasis' ? duel() : nums}
         ${p.part ? `<p class="part">${t(p.part)}</p>` : ''}
-        <p class="links">${codeLinks(p).map((l) => a(l)).join('')}${s.game ? `<a href="/play/#${p.id}">In the game: ${t(p.dream)}</a>` : ''}</p>
+        <p class="links">${linksFor(p)}${s.game ? `<a class="dream" href="${dreamLink(p.id)}">Play ${t(p.dream)}</a>` : ''}</p>
       </div>
+      ${p.id === 'ooredoo' ? courseDemo() : ''}
     </div>
   </article>`;
 }
 
-const more = () => `
+const more = (s: Site) => `
   <section class="more" aria-labelledby="h-more">
     <div class="wrap">
       <h2 id="h-more">More work</h2>
@@ -153,21 +210,21 @@ const more = () => `
         <li id="${p.id}">
           <div><h3>${t(p.title)}</h3>${p.context ? `<p>${t(p.context)}</p>` : ''}</div>
           <div><p>${t(p.short)}</p>${p.part ? `<p class="part">${t(p.part)}</p>` : ''}</div>
-          <p class="links">${codeLinks(p).map((l) => a(l)).join('')}</p>
+          <p class="links">${linksFor(p)}${s.game && DREAM_FOR[p.id] ? `<a class="dream" href="${dreamLink(p.id)}">Play the dream</a>` : ''}</p>
         </li>`,
       ).join('')}</ul>
     </div>
   </section>`;
 
-const results = () => `
+const results = (s: Site) => `
   <section class="results" id="results" aria-labelledby="h-results">
     <div class="wrap">
-      <h2 id="h-results">Every result</h2>
+      <h2 id="h-results">Competition results</h2>
       <table>
         <thead><tr><th scope="col">Rank</th><th scope="col">Competition</th><th scope="col">What it was</th></tr></thead>
         <tbody>${RESULTS.map(
           (r) => `
-          <tr><td class="rank">${rank(r)}</td><th scope="row">${r.url ? a({ label: r.event, url: r.url }) : t(r.event)}</th><td>${t(r.what)}. ${t(r.note)}.</td></tr>`,
+          <tr id="result-${r.id}"><td class="rank">${rank(r)}</td><th scope="row">${r.url ? a({ label: r.event, url: r.url }) : t(r.event)}</th><td>${t(r.what)}. ${t(r.note)}.${s.game && DREAM_FOR[r.id] ? ` <a class="dream" href="${dreamLink(r.id)}" aria-label="Play the dream for ${esc(r.event)}">Play</a>` : ''}</td></tr>`,
         ).join('')}</tbody>
       </table>
       <p class="also">Also on the team that came first in MCTF, a cybersecurity competition.</p>
@@ -190,7 +247,7 @@ const freelance = () => `
     <div class="fur" aria-hidden="true"></div>
     <div class="wrap">
       <h2 id="h-free">What I can do for you</h2>
-      <ul>${SERVICES.map((v) => `<li><h3>${t(v.title)}</h3><p>${t(v.text)}</p><p class="proof">Done before: <a href="${v.href}">${t(v.proof)}</a></p></li>`).join('')}</ul>
+      <ul>${SERVICES.map((v) => `<li><h3>${t(v.title)}</h3><p>${t(v.text)}</p><p class="proof"><a href="${v.href}">${t(v.proof)}</a>${v.id==='prediction'?' · <a href="#ooredoo">Ooredoo recommender</a>':''}</p></li>`).join('')}</ul>
     </div>
   </section>`;
 
@@ -199,13 +256,15 @@ const contact = (s: Site) => `
     <div class="wrap">
       <div>
         <h2 id="h-contact">Write to me</h2>
+        <p class="available">${t(PROFILE.wants)}</p>
         <p class="mail"><a data-mail data-address>${esc(EMAIL_OBFUSCATED)}</a> <button class="btn small" type="button" data-copy hidden>Copy</button></p>
         <p class="sr" role="status" data-said></p>
         <ul class="go">
           <li><a class="btn gold" href="${s.pdf ? PDF : '/resume/'}">${s.pdf ? 'CV as a PDF' : 'My CV'}</a></li>
           <li>${a({ label: 'LinkedIn', url: PROFILE.links.linkedin }, 'btn')}</li>
           <li>${a({ label: 'GitHub', url: PROFILE.links.github }, 'btn')}</li>
-          <li>${a({ label: 'Kaggle', url: PROFILE.links.kaggle }, 'btn')}</li>
+          <li>${a({ label: 'Kaggle', url: PROFILE.links.kaggle }, 'btn')}
+          ${a({ label: 'Zindi', url: PROFILE.links.zindi }, 'btn')}</li>
         </ul>
       </div>
       <div class="nap">${mumble("don't wake me up. ...unless it's a job.")}<img src="/art/bed.webp" ${size('bed')} loading="lazy" decoding="async" alt="Wael asleep in the bed, hugging a crowned pig." /></div>
@@ -230,7 +289,7 @@ const night = (s: Site) => `
         ? `<div class="wrap">
       <h2 id="h-game">Take my bed for a walk</h2>
       <p>The same projects, as places in a dream. I sleep, you steer the bed.</p>
-      <p><a class="btn gold" href="/play/">Play Don&rsquo;t Wake Wael</a></p>
+      <p><a class="btn gold" data-bedtime href="/play/?sleep">Play Don&rsquo;t Wake Wael</a> <a class="tour-foot" href="/play/?tour">1-min tour</a></p>
     </div>`
         : ''
     }
@@ -240,21 +299,28 @@ export function renderHome(s: Site): string {
   return `
 <a class="skip" href="#main">Skip to the content</a>
 <header class="bar">
+  <div class="reading" aria-hidden="true"><i></i></div>
   <a class="home" href="#top"><img src="/icon-96.webp" width="40" height="40" alt="" />${t(PROFILE.short)}</a>
-  <nav aria-label="Page">
+  <nav aria-label="Page" id="shortcuts">
     <a href="#work">Work</a><a href="#results">Results</a><a href="#freelance">Freelance</a><a href="#contact">Contact</a>
   </nav>
-  <p class="do"><a class="btn small" href="/resume/">CV</a><a class="btn small gold" href="#contact" data-mail>Email</a></p>
+  <p class="do"><button class="motion" type="button" aria-label="Pause animation" title="Pause animation" aria-pressed="false" data-motion hidden><i></i><span>Motion on</span></button>${s.pdf ? `<a class="btn small pdf" href="${PDF}" aria-label="Download CV as a PDF" download>CV <span>PDF</span></a>` : '<a class="btn small" href="/resume/">CV</a>'}<a class="btn small gold" href="#contact" data-mail>Email</a>
+  <button class="sections btn small" type="button" aria-label="Page sections" aria-controls="shortcuts" aria-expanded="false" hidden>☰</button></p>
 </header>
 <main id="main">
   <div class="first">${hero(s)}${wins()}</div>
-  <section id="work" aria-labelledby="h-work"><h2 id="h-work" class="sr">Work</h2>${FEATURES.map((p) => band(p, s)).join('')}</section>
-  ${more()}
-  ${results()}
+  <section id="work" aria-labelledby="h-work"><h2 id="h-work" class="sr">Work</h2>
+    <nav aria-label="Jump to a project" class="project-index">
+      ${FEATURES.map((p,i)=>`<a href="#${p.id}"><small>0${i+1}</small> ${t(p.title)}</a>`).join('')}
+      <a href="#h-more">More work ↓</a>
+    </nav>${FEATURES.map((p) => band(p, s)).join('')}</section>
+  ${more(s)}
+  ${results(s)}
   ${freelance()}
   ${contact(s)}
   ${night(s)}
 </main>
+${summary()}
 <footer class="end">
   <p>The crowned pig is for Technoblade, 1999 to 2022.</p>
   <p>${a({ label: 'Source code of this page', url: 'https://github.com/WaelYTz/WaelYTz.github.io' })}</p>
@@ -275,7 +341,7 @@ export function jsonLd(): string {
       url: PROFILE.site,
       description: PROFILE.summary,
       affiliation: { '@type': 'CollegeOrUniversity', name: "École nationale Supérieure d'Informatique, Algiers" },
-      sameAs: [L.github, L.linkedin, L.kaggle],
+      sameAs: [L.github, L.linkedin, L.kaggle, L.zindi],
       knowsAbout: SKILLS.flatMap((g) => g.items),
       knowsLanguage: LANGUAGES,
       award: RESULTS.filter((r) => r.top).map((r) => `${r.event}: ${r.rank}${ordinal(r.rank)} of ${r.of}`),
@@ -290,7 +356,7 @@ export function llmsTxt(s: Site): string {
   L.push(`- Also known as: ${PROFILE.otherNames.join(', ')}`, `- CV: ${PROFILE.site}resume/`);
   if (s.pdf) L.push(`- CV as a PDF: ${PROFILE.site}${PDF.slice(1)}`);
   if (s.game) L.push(`- Game: ${PROFILE.site}play/`);
-  L.push(`- GitHub: ${PROFILE.links.github}`, `- Kaggle: ${PROFILE.links.kaggle}`, `- LinkedIn: ${PROFILE.links.linkedin}`, `- Email: ${EMAIL_OBFUSCATED}`, '');
+  L.push(`- GitHub: ${PROFILE.links.github}`, `- Kaggle: ${PROFILE.links.kaggle}`, `- LinkedIn: ${PROFILE.links.linkedin}`, `- Zindi: ${PROFILE.links.zindi}`, `- Email: ${EMAIL_OBFUSCATED}`, '');
   L.push('## Experience and education', '');
   [...EXPERIENCE, ...EDUCATION].forEach((e) => L.push(`- ${e.what}, ${e.where}${e.when ? ` (${e.when})` : ''}: ${e.text}`));
   L.push('', '## Results', '');
@@ -298,7 +364,11 @@ export function llmsTxt(s: Site): string {
   L.push('', '## Projects', '');
   for (const p of ALL_PROJECTS) {
     L.push(`### ${p.title}`, '', p.context ? `${p.context}. ${p.short}` : p.short, '');
-    if ('did' in p) (p as Feature).did.forEach((d) => L.push(`- ${d}`));
+    if ('did' in p) {
+      const {did, evidence} = p as Feature;
+      did.forEach(d => L.push(`- ${d}`));
+      L.push(`- ${evidence.decision} ${evidence.test} [${evidence.proof.label}](${evidence.proof.url})`);
+    }
     if (p.part) L.push(`- ${p.part}`);
     L.push(`- Built with: ${p.stack.join(', ')}`, ...codeLinks(p).map((l) => `- ${l.label}: ${l.url}`), '');
   }

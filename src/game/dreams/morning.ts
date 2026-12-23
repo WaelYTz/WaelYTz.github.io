@@ -40,7 +40,7 @@ const morning: Dream = {
         {
           text: "Can we talk when you're dressed?",
           effect: 'flag:contact',
-          reply: [{ who: 'wael-awake', text: 'Yes. Write to me. Give me five minutes and a comb.', means: 'Open to internships and to remote freelance work in AI. The email is on the card.' }],
+          reply: [{ who: 'wael-awake', text: 'Yes. Write to me. Give me five minutes and a comb.', means: 'Seeking an AI/ML job. I’m open to internships and remote freelance work too. The email is on the card.' }],
         },
       ],
       win: 'choice',
@@ -51,7 +51,7 @@ const morning: Dream = {
     { who: 'narrator', text: 'The bed waits until nobody is looking. Then it tiptoes home.' },
   ],
   clean: {
-    result: 'Looking for an internship and remote freelance work',
+    result: 'Seeking an AI/ML job, an internship or remote freelance work',
     part: 'Zitouni Ouail Imad Eddine, or just Wael. Computer science student at ESI Algiers, in the fourth of five years.',
     what: [
       'AI agents and chatbots that work with your own documents and follow your rules.',
@@ -64,7 +64,7 @@ const morning: Dream = {
       { label: 'LinkedIn', url: 'https://www.linkedin.com/in/zitouni-ouailimadeddine/' },
       { label: 'GitHub', url: 'https://github.com/WaelYTz' },
       { label: 'Kaggle', url: 'https://www.kaggle.com/waelyt' },
-      { label: 'Zindi', url: 'https://zindi.africa/users/Wa_el' },
+      { label: 'Zindi', url: 'https://zindi.world/users/Wa_el' },
     ],
   },
 };
@@ -72,8 +72,8 @@ export default morning;
 
 export const asides: Record<string, Line[]> = {
   // one line, depending on what the bed brought home
-  'souvenirs:few': [{ who: 'wael-awake', text: 'And whose cup is this.' }],
-  'souvenirs:many': [{ who: 'wael-awake', text: 'Whose cup is this. Whose duck is this. Who put a bow on my lamp.' }],
+  'souvenirs:few': [{ who: 'wael-awake', text: 'Did my bed go souvenir shopping?' }],
+  'souvenirs:many': [{ who: 'wael-awake', text: 'I went to sleep with one pig. How did the whole gift shop get here?' }],
   bird: [{ who: 'narrator', text: 'A bird looks at the bed. The bed looks at the bird. Nobody says anything.' }],
 };
 export const hints: Record<string, string[]> = {

@@ -28,7 +28,12 @@ export class Gfx {
   constructor(readonly canvas: HTMLCanvasElement, o: { dpr?: number; igpu?: boolean; timing?: boolean } = {}) {
     this.r = new T.WebGLRenderer({ canvas, antialias: false, alpha: false, depth: false, stencil: false, powerPreference: o.igpu ? 'low-power' : 'high-performance' });
     this.r.autoClear = false; this.r.info.autoReset = false; this.r.setPixelRatio(1); this.r.setClearColor(0x000000, 1);
-    this.fixed = !!o.dpr; this.maxQ = o.dpr ?? Math.min(devicePixelRatio || 1, 1.5); this.q = this.maxQ;
+    this.fixed = !!o.dpr;
+    this.maxQ = o.dpr ?? Math.min(devicePixelRatio || 1, 1.5);
+    // Avoid allocating all four buffers at 4K on the very first frame.
+    // Aim for 1080p within the existing scale limits, then adapt to frame time.
+    const start = Math.sqrt(1920 * 1080 / Math.max(1, innerWidth * innerHeight));
+    this.q = this.fixed ? this.maxQ : Math.min(this.maxQ, Math.max(.62, start));
     const tri = new T.BufferGeometry(); tri.setAttribute('position', new T.Float32BufferAttribute([-1, -1, 0, 3, -1, 0, -1, 3, 0], 3));
     const m = new T.Mesh(tri, new T.RawShaderMaterial({ glslVersion: T.GLSL3, vertexShader: PV, fragmentShader: PF, uniforms: P, depthTest: false, depthWrite: false })); m.frustumCulled = false; this.flat.add(m);
     if (o.timing) { const ext = this.r.getContext().getExtension('EXT_disjoint_timer_query_webgl2') as { TIME_ELAPSED_EXT: number; GPU_DISJOINT_EXT: number } | null; if (ext) this.timer = { ext, q: [] }; }
@@ -40,6 +45,20 @@ export class Gfx {
     this.rt = new T.WebGLRenderTarget(W, H, { count: 2, minFilter: T.NearestFilter, magFilter: T.NearestFilter, depthTexture: new T.DepthTexture(W, H, T.UnsignedIntType) });
     P.tC.value = this.rt.textures[0]; P.tN.value = this.rt.textures[1]; P.tD.value = this.rt.depthTexture; P.uR.value.set(W, H); P.uS.value = Math.max(H / 900, (W / 1600) * 0.62);
     this.cam.aspect = w / h;
+  }
+  /** Link both passes together before drawing. Otherwise the first frame
+   * waits for each program in sequence while the portfolio is animating. */
+  async prepare() {
+    const r = this.r;
+    const previous = r.getRenderTarget();
+    try {
+      r.setRenderTarget(this.rt);
+      const room = r.compileAsync(this.scene, this.cam);
+      r.setRenderTarget(null);
+      await Promise.all([room, r.compileAsync(this.flat, this.none)]);
+    } finally {
+      r.setRenderTarget(previous);
+    }
   }
   /** what the picture fades to */
   cover(h = '#2a1a6e') { P.uFadeC.value.set(...hex(h)); }
@@ -79,8 +98,9 @@ export class Gfx {
   }
   /** call once per frame with the real time since the last one: lowers the resolution when the chip cannot keep up */
   watch(sec: number) {
+    // Loading a stage or restoring a tab is not evidence of sustained GPU load.
     if (sec > 0.25) { this.n = this.sum = 0; return; }
-    this.sum += sec; if (++this.n < 50) return;
+    this.sum += Math.min(sec, 0.05); if (++this.n < 50) return;
     const ms = (this.sum / this.n) * 1000; this.n = this.sum = 0; this.ms = ms; if (this.fixed) return;
     if (ms > 18.6) { this.good = 0; if (++this.slow >= 2 && this.q > 0.62) { if (this.tried) this.locked = true; this.q = clamp(this.q * 0.87, 0.62, this.maxQ); this.slow = 0; this.size(); } }
     else { this.slow = 0; if (ms < 17.3 && this.q < this.maxQ && !this.locked && ++this.good > 10) { this.good = 0; this.tried = true; this.q = Math.min(this.maxQ, this.q * 1.12); this.size(); } }

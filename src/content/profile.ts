@@ -10,15 +10,15 @@ export const PROFILE = {
   schoolFull: "École nationale Supérieure d'Informatique (ESI), Algiers",
   headline: 'Machine learning and AI agents',
   /** What Wael does, in one breath. */
-  does: 'I train machine-learning models and build AI agents.',
+  does: 'I build AI agents and recommendation systems.',
   /** What Wael wants. No start date until it is decided. */
-  open: 'Open to internships and remote freelance work',
+  open: 'Seeking an AI/ML job · Open to internships and remote freelance work',
   /** The same as a full sentence, for the game. */
-  wants: 'Open to internships and remote freelance work.',
+  wants: 'I’m looking for an AI/ML job. I’m also open to internships and remote freelance work.',
   summary:
-    'Computer science student at ESI Algiers who trains machine-learning models and builds AI agents. ' +
-    'With team BlackWater: first of 11 at the HAICK 2026 datathon and second of 22 at the national AI datathon EXAI 2026. ' +
-    'Alone: 51st of 801 in the 2026 IEEE Big Data Cup. Open to internships and remote freelance work.',
+    'I’m a fourth-year computer science student at ESI Algiers. At Ooredoo Algérie, I built a course recommender for 1,059 roles. ' +
+    'With BlackWater, I placed first at HAICK 2026 and second at EXAI 2026. ' +
+    'I placed 51st of 801 solo in the IEEE Big Data Cup. I’m looking for an AI/ML job. I’m also open to internships and remote freelance work.',
   site: 'https://waelytz.github.io/',
   links: {
     github: 'https://github.com/WaelYTz',
@@ -55,7 +55,7 @@ export const EXPERIENCE: Step[] = [
     what: 'AI Intern',
     where: 'Ooredoo Algérie, HR department',
     when: 'Sep to Oct 2026',
-    text: 'Built a recommender that gives each of 1,059 positions its next three courses, with a reason for each.',
+    text: 'Built a system that ranks 10,765 courses and explains its top three picks for each of 1,059 positions.',
   },
   {
     id: 'cse',
@@ -70,7 +70,7 @@ export const EDUCATION: Step[] = [
     id: 'esi',
     what: 'Computer science',
     where: 'ESI Algiers',
-    when: 'Sep 2023 to Jun 2028',
+    when: 'Sep 2023 to Jun 2028 (expected)',
     text: "Now in the fourth of five years at the École nationale Supérieure d'Informatique.",
     cv: 'Computer science, five-year programme, now in the fourth year (2CS).',
   },
@@ -81,7 +81,7 @@ export const SERVICES = [
   {
     id: 'agents',
     title: 'AI agents and chatbots on your data',
-    text: 'Assistants that answer from your own documents, use your tools and follow your rules, tested against people who try to trick them.',
+    text: 'Assistants that answer from your own documents, use your tools and follow your rules, with tests for how they handle conflicting requests.',
     proof: 'Oasis Arena, 1st of 11',
     href: '#oasis',
   },
@@ -89,14 +89,14 @@ export const SERVICES = [
     id: 'small-models',
     title: 'Small models, tuned for one job',
     text: 'Open models adapted to your task that run on a single GPU, or on your own machine when the data has to stay with you.',
-    proof: 'A 4B model that guards a help desk',
-    href: '#oasis',
+    proof: 'Qwen2.5-3B and the published adapter',
+    href: '#qlora',
   },
   {
     id: 'prediction',
     title: 'Predictions and recommendations',
-    text: 'Forecasts, rankings and suggestions from your tables, checked so that nothing leaks in from the future and every result can be explained.',
-    proof: 'TrafficFlowBench and Ooredoo',
+    text: 'Forecasts from time series and rankings from your data, with tests for future data leakage and explanations for recommendations.',
+    proof: 'TrafficFlowBench, 51st of 801 solo',
     href: '#tfb',
   },
 ] as const;

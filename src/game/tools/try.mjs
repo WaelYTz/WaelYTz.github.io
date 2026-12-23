@@ -1,4 +1,4 @@
-// Opens a dream in a hidden Edge window, takes pictures at the seconds you name, puts them on ONE sheet, and prints the beats and every error.
+// Opens a dream in a headless browser, takes pictures at the seconds you name, puts them on ONE sheet, and prints the beats and every error.
 // node src/game/tools/try.mjs --port 5181 --dream hub --at 2,5 --out C:/some/folder/sheet.png
 //   --beat <id>     start at this beat            --bot           the dream plays itself with the real controls
 //   --speed 3       game time runs faster         --size 390x844  window (default 1120x630), a phone when narrow
@@ -7,11 +7,12 @@
 //   --at end        with --bot: wait for the result card (at most --max 55 seconds), then take the last picture
 //   --igpu          use the Intel chip and print the frame time       --cols 3   pictures side by side
 import { chromium } from 'playwright-core';
+import { chromiumOptions } from '../../../scripts/browser-options.mjs';
 import { resolve } from 'node:path';
 const A = Object.fromEntries(process.argv.slice(2).join('\u0001').split(/(?:^|\u0001)--/).filter(Boolean).map((s) => { const [k, ...v] = s.split('\u0001'); return [k, v.join(' ') || '1']; }));
 const [W, H] = (A.size ?? '1120x630').split('x').map(Number), phone = W < 600, port = A.port ?? process.env.GAME_PORT ?? 5175, out = resolve(A.out ?? 'sheet.png');
 const q = new URLSearchParams({ dream: A.dream ?? 'hub', stats: '1', dpr: A.dpr ?? '1' }); for (const k of ['beat', 'speed']) if (A[k]) q.set(k, A[k]); for (const k of ['bot', 'igpu', 'calm']) if (A[k]) q.set(k, '1');
-const b = await chromium.launch({ channel: 'msedge', headless: true, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--mute-audio'] });
+const b = await chromium.launch(chromiumOptions({ headless: true, args: ['--use-angle=d3d11', '--enable-gpu', '--ignore-gpu-blocklist', '--autoplay-policy=no-user-gesture-required', '--mute-audio'] }));
 const c = await b.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 1, hasTouch: phone, isMobile: phone }), p = await c.newPage(), errs = [];
 p.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !/GPU stall|preload/.test(m.text())) errs.push(m.type() + ': ' + m.text().slice(0, 700)); }); p.on('response', (r) => { if (r.status() >= 400) errs.push(r.status() + ' ' + r.url()); }); p.on('pageerror', (e) => errs.push('page: ' + (e.stack ?? e.message).slice(0, 700)));
 if (A.save) await p.addInitScript((s) => localStorage.setItem('dont-wake-wael.1', s), A.save);

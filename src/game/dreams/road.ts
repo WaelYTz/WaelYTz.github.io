@@ -13,15 +13,15 @@ const road: Dream = {
   beats: [
     {
       id: 'find',
-      goal: 'Find two ways out that are not on the map.',
-      how: 'Walk through the gaps. Your foot draws a chalk line behind you.',
+      goal: 'Find two gaps in the hedge.',
+      how: 'Your feet draw the map. Follow the chimes near the bakery and street lamps.',
       lines: [{ who: 'letterbox', text: "I'm not saying there is a path behind the bakery. I'm saying the postman smells of bread." }],
       win: 'count:paths=2',
     },
     {
       id: 'button',
       goal: 'Now check Button Street.',
-      how: 'Walk to the very end of it.',
+      how: 'Follow the round windows all the way to the wall.',
       lines: [],
       win: 'reach:button-end',
     },
@@ -50,7 +50,7 @@ const road: Dream = {
     {
       id: 'evening',
       goal: 'Lead them out. No running.',
-      how: 'Walk to the bridge. The little lights follow you.',
+      how: 'Take the little lights across the bridge.',
       lines: [
         { who: 'narrator', text: 'The sky behind the hills turns orange. It is time to go.' },
         { who: 'narrator', text: 'Nobody runs. Everybody knows the way, and Button Street is already in front.' },
@@ -63,12 +63,12 @@ const road: Dream = {
     { who: 'wael', text: 'good. tidy maps forget people.', means: '2.88 million people in the study live in 13,775 places with a single road out.' },
   ],
   clean: {
-    result: 'Who has only one road out, and who does the map forget?',
+    result: 'One Road Out found hidden exits in a US wildfire risk map',
     part: 'With team resist, for the Zindi Bias Bounty.',
     what: [
-      '2.88 million residents (7.1%) live in 13,775 places that hang on one single road.',
-      'For 17.5% of those in the areas with the highest wildfire hazard, a second exit exists, but only on small roads the challenge map leaves out.',
-      'Checked against OpenStreetMap and the US public-road inventory. The result is a list of 5,095 high-hazard places.',
+      'The challenge map shows 2.88 million residents in 13,775 places with just one road out.',
+      'In the highest-hazard areas, 17.5% of those residents have a second exit on a smaller road missing from that map.',
+      'The team checked OpenStreetMap and the US public-road inventory to identify 5,095 high-hazard places for review.',
       'One script checks all 107 numbers in the report again.',
     ],
     links: [
@@ -86,13 +86,17 @@ export const asides: Record<string, Line[]> = {
     { who: 'wael', text: "it was always there. you just didn't draw it.", means: 'For 17.5% of these residents in the highest-hazard areas, a second exit exists only on roads the map leaves out.' },
   ],
   'path:lamps': [
-    { who: 'heron', text: 'Another one, behind the lamps. There is chalk on my gloves now.' },
+    { who: 'heron', text: 'A path behind the lamps! There is chalk on my gloves now.' },
   ],
   'gap:closed': [{ who: 'narrator', text: 'Only a hedge. A very good hedge.' }],
+  'chime:left': [{ who: 'narrator', text: 'Wind chimes to your left.' }],
+  'chime:right': [{ who: 'narrator', text: 'Wind chimes to your right.' }],
+  'chime:ahead': [{ who: 'narrator', text: 'Wind chimes just ahead.' }],
+  'chime:behind': [{ who: 'narrator', text: 'Wind chimes behind you.' }],
   letterbox: [{ who: 'letterbox', text: "I hear everything. I'm mostly a mouth." }],
 };
 export const hints: Record<string, string[]> = {
   find: ['Follow the smell of bread, then look behind the street lamps.', 'Walk through the gap next to the bakery, then the one behind the last lamp.'],
   button: ['Button Street has round windows.', 'Walk down the street with the round windows, to the wall.'],
-  evening: ['The bridge has two lights.', 'Follow your chalk line to the bridge.'],
+  evening: ['The bridge has two lights.', 'Walk past the easel and between the two lanterns.'],
 };

@@ -1,3 +1,7 @@
+// The earlier head images included the back hair. Give the new stack its own
+// cache key so a returning visitor cannot mix the two versions.
+export const portraitLayer = (part: string) => '/art/wael-' + part + '.webp?v=2';
+
 // Written by the picture script: where every layer of the first picture sits (x, y, width in percent of the picture), and the size of each file.
 export const SCENE = {
   wide: {
@@ -61,6 +65,7 @@ export const SCENE = {
     'walk-tall': [1000, 1000],
     'bed': [900, 760],
     'tfb': [2600, 575],
+    'wael-nape': [704, 1100],
     'wael-body': [704, 1100],
     'wael-face': [704, 1100],
     'wael-iris': [704, 1100],

@@ -6,7 +6,7 @@ import { a, esc, t } from './html';
 import { DREAM_FOR, dreamLink } from '../content/night';
 import { illustration, nightSky } from './illustrations';
 import { pin, sunrise, garland, plane, icon, line } from './daylight';
-import { SCENE } from './scene';
+import { SCENE, portraitLayer } from './scene';
 
 export const PDF = '/cv/Zitouni-Ouail-Imad-Eddine-CV.pdf';
 
@@ -54,12 +54,15 @@ const scene = () => `
           ${two('legs', 'bed-legs', 'legs')}
           <div class="bob">${two('body', 'bed-body', 'body')}<i class="l glow" ${place('glow')}></i>${two('lamp', 'bed-lamp', 'lamp')}<span class="l zz" ${place('zz')}>${Z}${Z}${Z}</span></div>
           <div class="wael" style="aspect-ratio:${SCENE.wael.ratio}">
-            <img class="torso" src="/art/wael-body.webp" ${size('wael-body')} ${inside(SCENE.wael.body)} alt="" />
             <div class="head"><div class="turn">
-              <img src="/art/wael-face.webp" ${size('wael-face')} ${inside(SCENE.wael.face)} alt="" />
+              <img src="${portraitLayer('nape')}" ${size('wael-nape')} ${inside(SCENE.wael.face)} alt="" />
+            </div></div>
+            <img class="torso" src="${portraitLayer('body')}" ${size('wael-body')} ${inside(SCENE.wael.body)} alt="" />
+            <div class="head"><div class="turn">
+              <img src="${portraitLayer('face')}" ${size('wael-face')} ${inside(SCENE.wael.face)} alt="" />
               <span class="eyes"><img src="/art/wael-iris.webp" ${size('wael-iris')} ${inside(SCENE.wael.iris)} alt="" /></span>
-              <img hidden class="reaction" src="/art/wael-face.webp" width="704" height="1100" alt="" />
-              <img class="lid half" src="/art/wael-half.webp" ${size('wael-half')} ${inside(SCENE.wael.half)} alt="" /><img class="lid shut" src="/art/wael-shut.webp" ${size('wael-shut')} ${inside(SCENE.wael.shut)} alt="" />
+              <img hidden class="reaction" src="${portraitLayer('face')}" width="704" height="1100" alt="" />
+              <img class="lid half" src="${portraitLayer('half')}" ${size('wael-half')} ${inside(SCENE.wael.half)} alt="" /><img class="lid shut" src="${portraitLayer('shut')}" ${size('wael-shut')} ${inside(SCENE.wael.shut)} alt="" />
             </div></div>
             <button type="button" hidden data-expression aria-label="Change Wael’s expression" title="Tap Wael"></button>
             <span role="status" data-mood class="sr"></span><span class="quip" aria-hidden="true"></span>

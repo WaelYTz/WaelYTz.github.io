@@ -64,7 +64,9 @@ for draw in model['draws']:
         final = context.texture(size,4)
         output = context.framebuffer([final])
     intermediate.use()
-    intermediate.clear()
+    # The edge pass uses the lower ink strength of the two neighbours.
+    # Give empty neighbours ink as well. Depth still controls transparency.
+    intermediate.clear(alpha=(7 << 4) / 255 if draw['outline'] else 0)
     context.enable(gl.DEPTH_TEST)
     context.depth_func = '<='
     values(geo,draw['geometry'])

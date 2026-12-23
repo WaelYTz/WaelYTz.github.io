@@ -6,7 +6,8 @@ const out=process.argv[2] ?? 'shots/portrait';
 const {Standing,Bed,V,draw,render}=await inkStudio(out);
 const wael = new Standing();
 const target=[0,1.51,0];
-const portrait = name=>draw(wael.g,name,target,10,-.065,-.016);
+const portrait = name=>draw(wael.g,name,target,10,-.065,-.016,1.63,704,1100,1,
+  name!=='wael-eyes' && name!=='wael-iris');
 portrait('wael');
 draw(wael.g,'angle',target,8,.71,.095);
 draw(wael.g,'back',target,8,-2.6,.12);
@@ -17,23 +18,39 @@ head.g.visible = false;
 portrait('wael-body');
 head.g.visible = true;
 for (const child of wael.g.children) child.visible = child === head.g;
+// Make separate passes without modifying the sculpt shared by the bed.
+function parts(mesh) {
+  const geo=mesh.geometry, attr=geo.getAttribute('aInfo'), ix=geo.index;
+  return test => {
+    if (!test) { geo.setIndex(ix); return; }
+    const indices=[];
+    for (let i=0;i<ix.count;i+=3) {
+      if (test(Math.round(attr.getX(ix.getX(i))*255))) indices.push(ix.getX(i),ix.getX(i+1),ix.getX(i+2));
+    }
+    geo.setIndex(indices);
+  };
+}
+// The cap and the two rows at the nape are behind the neck. In a single
+// flattened head the bottom of these locks would cover the shirt collar.
+const hair=head.g.children[0], locks=parts(hair);
+const back=id=>id>=200 && id<=212;
+head.w.visible=false;
+locks(back);
+portrait('wael-nape');
+head.w.visible=true;
+locks(id=>!back(id));
+
 // Isolate the pupils so they can track the pointer behind the blink layers.
-const geo = head.w.geometry, attr = geo.getAttribute('aInfo'), ix = geo.index;
-const filter = test => {
-  const indices = [];
-  for (let i=0;i<ix.count;i+=3) if (test(Math.round(attr.getX(ix.getX(i))*255))) indices.push(ix.getX(i),ix.getX(i+1),ix.getX(i+2));
-  geo.setIndex(indices);
-};
+const filter = parts(head.w);
 const iris = id => id === 33;
 filter(id => !iris(id));
 portrait('wael-face');
-const hair = head.g.children[0];
 hair.visible = false;
 filter(id => id === 32);
 portrait('wael-eyes');
 filter(iris);
 portrait('wael-iris');
-geo.setIndex(ix); hair.visible = true;
+filter(); hair.visible = true;
 head.blink(true);
 portrait('wael-shut');
 if (head.half) { head.blink(false); head.half(); portrait('wael-half'); }
@@ -42,6 +59,7 @@ for(const face of ['grin','wink','rascal','laugh','pout']) {
   head.express(face);
   portrait('wael-'+face);
 }
+locks();
 const b=new Bed(),world={H:()=>0,free:()=>false};
 b.put(0,0,Math.PI,world);
 for(let i=0;i<90;i++) b.update(1/60,1.5,null,world,V(-4,3,1));

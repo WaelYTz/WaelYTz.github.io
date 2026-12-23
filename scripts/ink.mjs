@@ -59,7 +59,7 @@ export async function inkStudio(out) {
     }
     return result;
   }
-  function draw(root,name,target,distance,yaw=0,pitch=.04,halfHeight=1.63,width=704,height=1100,inkScale=1) {
+  function draw(root,name,target,distance,yaw=0,pitch=.04,halfHeight=1.63,width=704,height=1100,inkScale=1,outline=false) {
     const size = [width*2,height*2];
     const cam = new PerspectiveCamera(2*Math.atan(halfHeight/distance)*180/Math.PI,width/height,.3,260);
     const look=V(...target);
@@ -75,7 +75,7 @@ export async function inkStudio(out) {
     root.traverseVisible(o=>{
       if(o.isMesh && o.geometry.index) meshes.push({matrix:o.matrixWorld.toArray(),index:buffer(o.geometry)});
     });
-    model.draws.push({name,size,geometry,ink:uniform(P),meshes});
+    model.draws.push({name,size,geometry,ink:uniform(P),meshes,outline});
   }
   function render() {
     try {

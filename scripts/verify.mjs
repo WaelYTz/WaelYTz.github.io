@@ -87,7 +87,7 @@ for(const expression of ['wink','grin','rascal','pout','laugh','smile']){
   await p.locator('[data-expression]').click();
   await p.waitForFunction(name=>{
     const img=document.querySelector('.reaction');
-    return name==='smile'?img.hidden:!img.hidden && img.naturalWidth && img.src.endsWith(name+'.webp');
+    return name==='smile'?img.hidden:!img.hidden && img.naturalWidth && new URL(img.src).pathname.endsWith(name+'.webp');
   },expression);
 }
 console.log('Six reactions, persistent motion controls, ten direct dream links.');

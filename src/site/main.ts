@@ -1,5 +1,6 @@
 // All the script the first page and the CV need. First: put the email address together in the visitor's browser.
 import { daytime } from './daylight';
+import { portraitLayer } from './scene';
 import { localPreview, prefersStill } from '../content/motion';
 import { attachBedtime } from './bedtime';
 import { emailAddress } from '../content/profile';
@@ -127,7 +128,7 @@ for (const b of document.querySelectorAll<HTMLButtonElement>('[data-copy]')) {
 // The first screen: Wael looks at the pointer, the layers follow it a little, and when nobody moves he nods off.
 
 // One touch at a time. Download only the reactions someone actually requests.
-const turn = hero?.querySelector<HTMLElement>('.turn');
+const avatar = hero?.querySelector<HTMLElement>('.wael');
 const tease = hero?.querySelector<HTMLButtonElement>('[data-expression]');
 const reaction = hero?.querySelector<HTMLImageElement>('.reaction');
 const mood = hero?.querySelector<HTMLElement>('[data-mood]');
@@ -144,7 +145,7 @@ if(tease && reaction && mood && hero) {
     clearTimeout(reset);
     const id=step++, [face,description]=faces[id % faces.length];
     if(!face){smile();mood.textContent=description;return;}
-    const src='/art/wael-'+face+'.webp';
+    const src=portraitLayer(face);
     const pic=new Image();
     pic.src=src;
     try { await pic.decode(); } catch { smile(); return; }
@@ -157,7 +158,7 @@ if(tease && reaction && mood && hero) {
     if(!paused()) reset=window.setTimeout(smile,3200);
   });
 }
-if (hero && turn) {
+if (hero && avatar) {
   const stage = hero.querySelector<HTMLElement>('.stage')!;
   const names = ['--px', '--py', '--gx', '--gy'];
   const now = [0, 0, 0, 0];
@@ -173,9 +174,9 @@ if (hero && turn) {
       return;
     }
     // Coalesce high-rate pointer events into a single geometry read before
-    // any writes. Eye movements only invalidate the small head subtree.
+    // any writes. Both halves of the head share one pivot and gaze direction.
     if (pointer) {
-      const {clientX:x,clientY:y}=pointer, r=turn.getBoundingClientRect();
+      const {clientX:x,clientY:y}=pointer, r=avatar.getBoundingClientRect();
       pointer = null;
       goal[0] = clamp((x / innerWidth) * 2 - 1);
       goal[1] = clamp((y / innerHeight) * 2 - 1);
@@ -188,7 +189,7 @@ if (hero && turn) {
       if (Math.abs(d)<0.001) return;
       now[i] += d * (i > 1 ? 0.15 : 0.07);
       far = Math.max(far, Math.abs(d));
-      (i>1 ? turn : stage).style.setProperty(n, now[i].toFixed(3));
+      (i>1 ? avatar : stage).style.setProperty(n, now[i].toFixed(3));
     });
     frame = far > 0.004 ? requestAnimationFrame(step) : 0;
   };

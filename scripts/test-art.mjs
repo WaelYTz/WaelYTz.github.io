@@ -1,5 +1,6 @@
 // Verify the HTML scene, a slow game response and returning to the CV without a page load.
 import {session} from './session.mjs';
+import {createCanvas,loadImage} from '@napi-rs/canvas';
 import {mkdirSync} from 'node:fs';
 import assert from 'node:assert/strict';
 const out=process.env.SHOTS_OUT;
@@ -18,10 +19,23 @@ await p.route('**/*',async route=>{
 });
 await p.goto(base,{waitUntil:'networkidle'});
 const snap=key=>p.screenshot({path:out+'/'+key+'.jpg',quality:92});
+// The original 3D render has a strip of skin in the V of the collar. When
+// the back hair was flattened into the face it covered this entire area.
+async function checkCollar(name) {
+  const img=await loadImage(await p.locator('.wael').screenshot({path:out+'/'+name+'.png'}));
+  const ctx=createCanvas(img.width,img.height).getContext('2d');
+  ctx.drawImage(img,0,0);
+  const skin=ctx.getImageData(Math.round(img.width*.50),Math.round(img.height*.43),
+    Math.round(img.width*.035),Math.round(img.height*.012)).data;
+  let visible=0;
+  for(let i=0;i<skin.length;i+=4)if(skin[i]>185 && skin[i+1]>125 && skin[i]>skin[i+2]+18)visible++;
+  assert(visible>skin.length/4*.40,name+' has no visible neck above the collar');
+}
 assert.equal(rooms,0);
 assert.equal(await p.locator('.ink-details').count(),4);
 await p.waitForTimeout(650);
 await snap('home');
+await checkCollar('standing');
 await p.locator('.sky-switch').click();
 await p.waitForSelector('.hero.daylight');
 await p.waitForTimeout(910);
@@ -31,6 +45,9 @@ await p.locator('[data-expression]').click();
 await p.waitForSelector('.quip:visible');
 await p.waitForTimeout(710);
 await snap('quip');
+await p.locator('[data-expression]').click();
+await p.waitForSelector('.reaction[src*="wael-grin.webp"]:visible');
+await checkCollar('grin');
 assert(!await p.locator('.hero.daylight').count());
 console.log('Day, night and tap reactions passed.');
 for(const id of ['ooredoo','oasis','gpt','tfb']) {

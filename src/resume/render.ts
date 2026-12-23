@@ -2,6 +2,7 @@
 import { PROFILE, EMAIL_OBFUSCATED } from '../content/profile';
 import { PROJECTS } from '../content/projects';
 import { COMPETITIONS, SKILLS, WAR } from '../content/lore';
+import { CV, type CvEntry } from '../content/cv';
 
 const esc = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
@@ -36,35 +37,22 @@ function link(url: string, label?: string) {
 }
 
 export function renderResume(): string {
-  const groups = new Map<string, string[]>();
-  for (const s of SKILLS) {
-    if (s.id === 'validation') continue;
-    groups.set(s.group, [...(groups.get(s.group) ?? []), s.full]);
-  }
-  const projects = PROJECTS.map(
-    (p) => `
-      <article class="project" id="${p.id}">
+  // the game links to projects by id, so an entry keeps the id of the project with the same repository
+  const idOf = (e: CvEntry) => PROJECTS.find((p) => e.links?.some((l) => l.url === p.repo))?.id;
+  const entry = (e: CvEntry) => {
+    const id = idOf(e);
+    return `
+      <article class="project"${id ? ` id="${id}"` : ''}>
         <header>
-          <h3>${esc(p.title)}</h3>
-          ${p.context ? `<p class="context">${esc(p.context)}</p>` : ''}
+          <h3>${esc(e.title)}</h3>
+          <p class="context">${esc(e.context)}</p>
         </header>
-        <p>${esc(p.summary)}</p>
-        <ul>${p.highlights.map((h) => `<li>${esc(h)}</li>`).join('')}</ul>
-        <p class="stack"><span class="label">Stack:</span> ${p.stack.map(esc).join(' · ')}</p>
-        <p class="links">${link(p.repo, 'Repository')}${(p.extraLinks ?? []).map((l) => ' · ' + link(l.url, l.label)).join('')}</p>
-      </article>`,
-  ).join('');
-
-  const comps = COMPETITIONS.map(
-    (c) => `
-      <li><strong>${esc(c.title)}</strong>${c.host || c.year ? ` <span class="context">(${[c.host, c.year].filter(Boolean).map(esc).join(', ')})</span>` : ''}<br/>
-      ${esc(c.achievement)}${c.repo ? ' ' + link(c.repo, c.repoLabel ?? 'Code') : ''}</li>`,
-  ).join('');
-
-  const skills = [...groups.entries()]
-    .map(([g, items]) => `<div><dt>${esc(g)}</dt><dd>${items.map(esc).join(', ')}</dd></div>`)
-    .join('');
-
+        ${e.points.length ? `<ul>${e.points.map((h) => `<li>${esc(h)}</li>`).join('')}</ul>` : ''}
+        ${e.links ? `<p class="links">${e.links.map((l) => link(l.url, l.label)).join(' · ')}</p>` : ''}
+      </article>`;
+  };
+  const shown = new Set(CV.projects.map(idOf));
+  const more = PROJECTS.filter((p) => !shown.has(p.id)).map((p) => `<span id="${p.id}">${link(p.repo, p.title)}</span>`).join(' · ');
   const war = WAR.slice(0, 3)
     .map(([q, n]) => `<li><q>${esc(q)}</q> <span class="note">${esc(n)}</span></li>`)
     .join('');
@@ -72,9 +60,10 @@ export function renderResume(): string {
   return `
   <header class="top">
     <p class="kicker">${soulSvg(3)} <a href="/">Play the game version</a></p>
-    <h1><span class="sr">${esc(PROFILE.name)}</span>${pixelSvg('WAEL', 8)}</h1>
-    <p class="headline">${esc(PROFILE.headline)}</p>
-    <p>${esc(PROFILE.summary)}</p>
+    <h1><span class="sr">${esc(CV.name)}</span>${CV.pixels.map((t) => `<span style="display:block;line-height:0;margin-bottom:10px">${pixelSvg(t, 4)}</span>`).join('')}</h1>
+    <p class="context">or just Wael</p>
+    <p class="headline">${esc(CV.headline)}</p>
+    <p>${esc(CV.open)} ${esc(CV.school)}</p>
     <ul class="contact-inline">
       <li>${link(PROFILE.links.github, 'GitHub')}</li>
       <li>${link(PROFILE.links.kaggle, 'Kaggle')}</li>
@@ -84,19 +73,33 @@ export function renderResume(): string {
   </header>
 
   <main>
-    <section aria-labelledby="h-projects">
-      <h2 id="h-projects">* Projects</h2>
-      ${projects}
+    <section aria-labelledby="h-exp">
+      <h2 id="h-exp">* Experience</h2>
+      ${CV.experience.map(entry).join('')}
     </section>
 
     <section aria-labelledby="h-comp">
-      <h2 id="h-comp">* Competitions</h2>
-      <ul class="comps">${comps}</ul>
+      <h2 id="h-comp">* Competition results</h2>
+      <ul class="comps">${CV.results.map(([rank, text]) => `<li><strong>${esc(rank)}</strong> ${esc(text)}</li>`).join('')}</ul>
+    </section>
+
+    <section aria-labelledby="h-projects">
+      <h2 id="h-projects">* Projects</h2>
+      ${CV.projects.map(entry).join('')}
+      <p class="links">More: ${more}</p>
+    </section>
+
+    <section aria-labelledby="h-edu">
+      <h2 id="h-edu">* Education</h2>
+      <article class="project">
+        <header><h3>${esc(CV.education.title)}</h3><p class="context">${esc(CV.education.context)}</p></header>
+        <p>${esc(CV.education.text)}</p>
+      </article>
     </section>
 
     <section aria-labelledby="h-skills">
-      <h2 id="h-skills">* Skills</h2>
-      <dl class="skills">${skills}</dl>
+      <h2 id="h-skills">* Skills and languages</h2>
+      <dl class="skills">${CV.skills.map(([g, items]) => `<div><dt>${esc(g)}</dt><dd>${esc(items)}</dd></div>`).join('')}</dl>
     </section>
 
     <section aria-labelledby="h-creed">
@@ -108,7 +111,7 @@ export function renderResume(): string {
 
     <section aria-labelledby="h-contact">
       <h2 id="h-contact">* Contact</h2>
-      <p>Open to collaborations on machine learning, AI agents and data competitions.</p>
+      <p>${esc(CV.open)}</p>
       <ul>
         <li>Email: <span class="email" data-email>${esc(EMAIL_OBFUSCATED)}</span> <button type="button" class="copy" data-copy hidden>Copy email</button></li>
         <li>GitHub: ${link(PROFILE.links.github)}</li>
@@ -202,7 +205,8 @@ export function jsonLd(): string {
   const data = {
     '@context': 'https://schema.org',
     '@type': 'Person',
-    name: PROFILE.name,
+    name: CV.name,
+    alternateName: ['Wael', 'Wael Zitouni', 'WaelYTz'],
     url: PROFILE.site,
     jobTitle: 'ML engineer & AI-agent builder',
     description: PROFILE.summary,

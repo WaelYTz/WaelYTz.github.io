@@ -1,38 +1,43 @@
-# WaelYTz.github.io
+# waelytz.github.io
 
-Wael's portfolio: a small explorable pixel-art underground. Every room is a project.
+The website of Zitouni Ouail Imad Eddine, or just Wael: machine learning and AI agents, computer science at ESI Algiers.
 
-- **Play:** https://waelytz.github.io
-- **No time? Résumé:** https://waelytz.github.io/resume/ (static, printable, works without JS)
-- **For tools:** `/llms.txt`, `/profile.json`
+![A purple night with a sleeping moon. Wael stands beside a bed on legs, with a crowned pig asleep in it.](public/og.jpg)
 
-## Controls
-| Action | Keyboard | Touch / mouse |
-|---|---|---|
-| Move | Arrow keys or WASD | On-screen D-pad, or click / tap where to walk |
-| Talk, confirm | Z, Enter or Space | On-screen Z button, or tap |
-| Back, cancel | X, Shift or Esc | On-screen X button |
-| Menu (items, wear, map, options) | C or Ctrl | On-screen C button |
-| Mute | M | Music button, top right |
+- **[Home page](https://waelytz.github.io)**: the work and the results, readable in a minute.
+- **[CV](https://waelytz.github.io/resume/)**, also as a [PDF](public/cv/Zitouni-Ouail-Imad-Eddine-CV.pdf).
+- **[Don't Wake Wael](https://waelytz.github.io/play/)**: a small game, the same projects as places in a dream. Wael sleeps, you steer the bed.
 
-In a fight, press Z when the moving bar is over the gold strip for a critical hit, and dodge with the movement keys.
+## Run it
 
-## Stack
-Vite + TypeScript + Phaser 3. All sprites, tiles and fonts are drawn from code at runtime; all music and sound is synthesized with WebAudio. No image or audio files, no API keys, no paid services. Original art and writing, inspired by classic top-down RPGs.
+Needs Node 20 or newer.
 
-## Develop
-```powershell
+```sh
 npm install
-npm run dev        # http://localhost:5173
-npm run build      # type-check + production build into dist/
-npm run preview    # serve dist/ on http://localhost:4173
-npm run shots      # headless Edge screenshots + smoke test (needs preview running)
+npm run dev       # work on it
+npm run build     # type check, then the finished site in dist/
+npm run preview   # look at the finished site
+npm run assets    # after a build: the PDF of the CV and the link preview picture (then build again)
+npm run shots     # after a build: pictures of the pages at five sizes, with a check for overlaps and errors
 ```
 
-Content (projects, competitions, skills, Wael's in-game answers) lives in `src/content/` and also generates `/resume`, `llms.txt` and `profile.json` at build time.
+`assets` and `shots` use the installed Microsoft Edge.
 
-Wael (in his house) answers typed questions entirely in the visitor's browser:
-- **Smart match** (everyone): a small sentence-embedding model ([all-MiniLM-L6-v2](https://huggingface.co/Xenova/all-MiniLM-L6-v2) via transformers.js, about 25 MB) picks the written answer in `src/content/kb.ts` that means the same thing as the question.
-- **AI brain** (optional, desktop browsers with WebGPU, OPTIONS > Wael AI): Llama 3.2 1B Instruct via [WebLLM](https://github.com/mlc-ai/web-llm), downloaded once (about 700 MB) and cached by the browser. It only answers from those written facts, and a filter falls back to the written answer if a reply goes off script. Built with Llama.
+A push to `main` builds the site and puts it online with GitHub Pages.
 
-Deep links: `/#/lab`, `/#/projects`, `/#/records`, `/#/library`, `/#/memorial`, `/#/shop`, `/#/wael?q=your+question`, `/#/garden`, `/#/hallway`, `/#/exit`.
+## Folders
+
+| Folder | What is in it |
+| --- | --- |
+| `src/content` | Every fact on the site: profile, results, projects. The page, the CV and the PDF all read from here. |
+| `src/site` | The home page. Its HTML is written at build time, so it can be read without JavaScript. |
+| `src/resume` | The CV page and its print styles. |
+| `src/game` | The game, drawn with three.js. `DESIGN.md` and `ENGINE.md` explain it. |
+| `public` | Pictures, icons, the PDF. |
+| `scripts` | The two helper scripts above. |
+
+## Credits
+
+- Fonts: Zen Maru Gothic and Shantell Sans, both under the [SIL Open Font License](src/site/fonts/OFL.txt).
+- 3D: [three.js](https://threejs.org).
+- The crowned pig is for Technoblade.

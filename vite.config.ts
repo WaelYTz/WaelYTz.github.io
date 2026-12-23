@@ -1,65 +1,67 @@
 import { defineConfig, type Plugin } from 'vite';
+import { existsSync } from 'node:fs';
 import { resolve } from 'node:path';
-import { renderResume, renderNoscript, renderIntro, jsonLd, llmsTxt, profileJson } from './src/resume/render';
+import { PDF, jsonLd, llmsTxt, profileJson, renderHome, sitemap, type Site } from './src/site/render';
+import { renderCv } from './src/resume/render';
 
-// Injects build-time HTML (résumé body, noscript fallback, JSON-LD) generated from src/content/*.
+const at = (p: string) => resolve(__dirname, p);
+const PLAY = at('play/index.html');
+
+// Parts of the page that only show once the thing they point to is there.
+// SITE_GAME=0 or 1 overrides the first one, to see the page with and without the game.
+const site: Site = {
+  game: process.env.SITE_GAME ? process.env.SITE_GAME === '1' : existsSync(PLAY),
+  wael: existsSync(at('public/art/wael.webp')),
+  pdf: existsSync(at(`public${PDF}`)),
+};
+
+const FILES: Record<string, () => string> = {
+  'llms.txt': () => llmsTxt(site),
+  'profile.json': profileJson,
+  'sitemap.xml': () => sitemap(site),
+};
+
+/** Writes the pages and the files for machines from src/content/*. */
 function contentPages(): Plugin {
   return {
     name: 'content-pages',
-    transformIndexHtml(html) {
-      return html
-        .replace('<!--RESUME-->', renderResume())
-        .replace('<!--NOSCRIPT-->', renderNoscript())
-        .replace('<!--INTRO-->', renderIntro())
-        .replace('<!--JSONLD-->', jsonLd());
+    transformIndexHtml: {
+      order: 'pre',
+      handler: (html) =>
+        html
+          .replace('<!--HOME-->', () => renderHome(site))
+          .replace('<!--CV-->', () => renderCv(site))
+          .replace('<!--JSONLD-->', () => jsonLd()),
     },
-    // Machine-readable versions of the same content (for LLM tools, ATS and search engines).
     generateBundle() {
-      this.emitFile({ type: 'asset', fileName: 'llms.txt', source: llmsTxt() });
-      this.emitFile({ type: 'asset', fileName: 'profile.json', source: profileJson() });
+      for (const [fileName, source] of Object.entries(FILES)) this.emitFile({ type: 'asset', fileName, source: source() });
     },
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
-        if (req.url === '/llms.txt') return res.end(llmsTxt());
-        if (req.url === '/profile.json') return res.end(profileJson());
-        next();
+        const f = FILES[(req.url ?? '').slice(1)];
+        if (f) res.end(f());
+        else next();
       });
-    },
-  };
-}
-
-// transformers.js (WAEL's smart match) fetches the ONNX runtime from jsDelivr, compressed; the 27 MB local copy that
-// gets pulled into the bundle is never used, so it is left out of the site.
-function dropUnusedOrtWasm(): Plugin {
-  return {
-    name: 'drop-unused-ort-wasm',
-    generateBundle(_o, bundle) {
-      for (const k of Object.keys(bundle)) if (/ort-wasm[^/]*\.wasm$/.test(k)) delete bundle[k];
     },
   };
 }
 
 export default defineConfig({
   base: '/',
-  plugins: [contentPages(), dropUnusedOrtWasm()],
-  resolve: {
-    // Phaser without Matter physics (we do our own tile collision): ~110 KB smaller.
-    alias: { phaser: 'phaser/dist/phaser-arcade-physics.min.js' },
-  },
-  // WAEL's optional AI brain runs in a module worker (see src/world/mirror/llm.ts)
-  worker: { format: 'es' },
+  appType: 'mpa',
+  plugins: [contentPages()],
+  server: { port: 5173, strictPort: true },
+  preview: { port: 4173, strictPort: true },
   build: {
-    target: 'es2020',
-    assetsInlineLimit: 0,
+    target: 'es2022',
     chunkSizeWarningLimit: 1200,
     rollupOptions: {
       input: {
-        main: resolve(__dirname, 'index.html'),
-        resume: resolve(__dirname, 'resume/index.html'),
-        notfound: resolve(__dirname, '404.html'),
-      },
-      output: {
-        manualChunks: (id) => (id.includes('node_modules/phaser') ? 'phaser' : undefined),
+        main: at('index.html'),
+        resume: at('resume/index.html'),
+        notfound: at('404.html'),
+        // the game is its own page: the first page never loads any of it
+        ...(existsSync(PLAY) ? { play: PLAY } : {}),
       },
     },
   },

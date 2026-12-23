@@ -3,25 +3,24 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "Wael's portfolio: an explorable pixel-art underground (Vite + TypeScript + Phaser 3).",
+  "description": "Wael Zitouni's site: a first page and CV written at build time, and a small game at /play/ (Vite, TypeScript, three.js).",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "preview": "vite preview --port 4173",
-    "check": "tsc",
+    "preview": "vite preview",
+    "check": "tsc && tsc -p src/game",
+    "assets": "node scripts/assets.mjs",
     "shots": "node scripts/shots.mjs"
   },
   "license": "MIT",
-  "dependencies": {
-    "@huggingface/transformers": "4.3.1",
-    "@mlc-ai/web-llm": "0.2.86",
-    "fuse.js": "^7.5.0",
-    "phaser": "^3.90.0"
-  },
   "devDependencies": {
     "@types/node": "^22.20.5",
+    "@types/three": "^0.188.0",
     "playwright-core": "^1.65.0",
     "typescript": "^7.0.2",
     "vite": "^6.4.5"
+  },
+  "dependencies": {
+    "three": "0.188.0"
   }
 }

@@ -1,0 +1,40 @@
+/* Zen Maru Gothic and Shantell Sans, both under the SIL Open Font License (see fonts/). */
+@font-face { font-family: "Zen Maru Gothic"; font-weight: 500; font-display: swap; src: url("./fonts/zen-maru-gothic-latin-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Zen Maru Gothic"; font-weight: 700; font-display: swap; src: url("./fonts/zen-maru-gothic-latin-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Zen Maru Gothic"; font-weight: 900; font-display: swap; src: url("./fonts/zen-maru-gothic-latin-900-normal.woff2") format("woff2"); }
+@font-face { font-family: "Shantell Sans"; font-weight: 600; font-display: swap; src: url("./fonts/shantell-sans-latin-600-normal.woff2") format("woff2"); }
+
+:root {
+  --ink: #1b0e45;
+  --night: #1f125a;
+  --deep: #2a1a6b;
+  --paper: #fffaf2;
+  --lilac: #d9ccff;
+  --butter: #ffe2a0;
+  --mint: #c9f3ec;
+  --gold: #ffc93c;
+  --blanket: #c4213c;
+  --text: "Zen Maru Gothic", ui-rounded, "Segoe UI", system-ui, sans-serif;
+  --hand: "Shantell Sans", "Zen Maru Gothic", ui-rounded, cursive;
+  color-scheme: light;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body { margin: 0; color: var(--ink); background: var(--paper); font: 500 1.0625rem/1.6 var(--text); -webkit-font-smoothing: antialiased; }
+h1, h2, h3, p, ul, ol, dl, dd, figure, table { margin: 0; padding: 0; }
+h1, h2, h3 { font-weight: 900; line-height: 1.12; letter-spacing: -.015em; text-wrap: balance; }
+p { text-wrap: pretty; }
+ul, ol { list-style: none; }
+img { display: block; max-width: 100%; height: auto; }
+strong, b { font-weight: 700; }
+a { color: inherit; text-underline-offset: .22em; text-decoration-thickness: .09em; }
+a:hover { text-decoration-thickness: .16em; }
+:focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; box-shadow: 0 0 0 3px var(--paper); border-radius: 6px; }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+/* buttons: cut out of paper, a little uneven, like the ones in the game */
+.btn { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: .5em 1.25em .55em; border: 2.5px solid var(--ink); border-radius: 17px 13px 18px 12px; background: var(--paper); color: var(--ink); font: 700 1.0625rem/1.2 var(--text); text-decoration: none; cursor: pointer; box-shadow: 0 4px 0 var(--ink); transition: transform .12s, box-shadow .12s; }
+.btn:hover { transform: translateY(-2px); box-shadow: 0 6px 0 var(--ink); }
+.btn:active { transform: translateY(3px); box-shadow: 0 1px 0 var(--ink); }
+.btn.gold { background: var(--gold); }
+.btn.small { min-height: 44px; padding: .3em 1em .38em; font-size: 1rem; box-shadow: 0 3px 0 var(--ink); }
